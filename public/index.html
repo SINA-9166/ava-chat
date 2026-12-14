@@ -10,6 +10,7 @@
   :root {
     --turquoise: #00E5FF;
     --turquoise-dark: #00B8D4;
+    --turquoise-light: #80F0FF;
     --bg-dark: #0A0E1A;
     --bg-panel: #131A2A;
     --bg-input: #1C2538;
@@ -40,7 +41,6 @@
     transition: background 0.3s, color 0.3s;
   }
 
-  /* صفحه ورود */
   .login-screen {
     position: fixed; inset: 0;
     background: linear-gradient(135deg, #0A0E1A 0%, #0F1A2A 100%);
@@ -88,7 +88,34 @@
     padding: 2px 10px; border-radius: 10px; font-size: 10.5px; margin-top: 6px; letter-spacing: 1px;
   }
 
-  /* پروفایل */
+  .code-popup {
+    display: none;
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg-panel); border: 3px solid var(--turquoise);
+    border-radius: 20px; padding: 30px 40px; z-index: 5000;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,229,255,0.5);
+    animation: popIn 0.3s ease;
+  }
+  .code-popup.show { display: block; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  .code-popup .code-label { color: var(--text-muted); font-size: 13px; margin-bottom: 10px; }
+  .code-popup .code-value {
+    font-size: 48px; font-weight: 800; color: var(--turquoise);
+    letter-spacing: 8px; margin: 10px 0;
+    font-family: monospace;
+    text-shadow: 0 0 20px rgba(0,229,255,0.5);
+  }
+  .code-popup .code-hint { color: var(--text-muted); font-size: 12px; margin-top: 10px; }
+  .code-popup .code-close {
+    margin-top: 16px; background: var(--turquoise); color: var(--bg-dark);
+    border: none; padding: 10px 24px; border-radius: 10px;
+    font-family: inherit; font-weight: 700; cursor: pointer;
+  }
+
   .profile-setup {
     position: fixed; inset: 0;
     background: var(--bg-dark); z-index: 200;
@@ -114,14 +141,6 @@
   .avatar-upload:hover { filter: brightness(1.08); }
   .avatar-upload .avatar-text { font-size: 44px; color: #fff; font-weight: bold; }
   .avatar-upload img { width: 100%; height: 100%; object-fit: cover; }
-  .avatar-upload .plus-badge {
-    position: absolute; bottom: 2px; left: 2px;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: #0A0E1A; border: 2px solid #fff;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 20px; font-weight: bold;
-    pointer-events: none;
-  }
 
   .profile-input-group { position: relative; margin-bottom: 14px; }
   .profile-input-group input {
@@ -150,7 +169,6 @@
   }
   .help-tooltip.show { display: block; }
 
-  /* اپلیکیشن */
   .app { display: none; height: 100vh; height: 100dvh; grid-template-columns: 340px 1fr; }
   .app.show { display: grid; }
   
@@ -186,6 +204,17 @@
   .chat-item .chat-info { flex: 1; min-width: 0; }
   .chat-item .chat-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 5px;}
   .chat-item .chat-last { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .unread-badge {
+    background: var(--turquoise); color: var(--bg-dark);
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+    border-radius: 10px; min-width: 18px; text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 12px 20px; border-top: 1px solid var(--border);
+    text-align: center; font-size: 10.5px; color: var(--text-muted);
+  }
+  .sidebar-footer .author { color: var(--turquoise); font-weight: 700; }
 
   .chat-area {
     display: flex; flex-direction: column; background: var(--bg-dark);
@@ -196,16 +225,20 @@
   .chat-header { padding: 15px 20px; border-bottom: 1px solid var(--border); background: var(--bg-panel); display: flex; justify-content: space-between; align-items: center; min-height: 70px;}
   .messages-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
   
-  .message { max-width: 85%; padding: 10px 15px; border-radius: 14px; font-size: 14px; line-height: 1.8; margin-bottom: 10px; animation: fadeIn 0.2s;}
+  .message { max-width: 85%; padding: 10px 15px; border-radius: 14px; font-size: 14px; line-height: 1.8; margin-bottom: 10px; animation: fadeIn 0.2s; word-wrap: break-word; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .message.mine { align-self: flex-start; background: var(--my-bubble); color: #fff; border-bottom-right-radius: 4px;}
   .message.theirs { align-self: flex-end; background: var(--their-bubble); color: var(--text); border-bottom-left-radius: 4px;}
+  .message img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+  .message video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
   
-  .input-area { padding: 12px 15px; background: var(--bg-panel); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .input-area { padding: 12px 15px; background: var(--bg-panel); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .message-input { flex: 1; background: var(--bg-input); border: none; border-radius: 12px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 14.5px; outline: none; resize: none; min-height: 44px; max-height: 120px; transition: border .2s; }
   .message-input:focus { border-color: var(--turquoise); }
   .send-btn { background: var(--turquoise); color: var(--bg-dark); border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
   .send-btn:hover { background: var(--turquoise-dark); transform: scale(1.05); }
+  .attach-btn { background: transparent; border: none; color: var(--turquoise-light); font-size: 22px; cursor: pointer; padding: 0 4px; width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .attach-btn:hover { color: var(--turquoise); }
 
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.show { display: flex; }
@@ -222,13 +255,13 @@
   input:checked + .slider:before { transform: translateX(24px); }
 
   @media (max-width: 768px) {
-    .app { grid-template-columns: 1fr; }
-    .sidebar { display: none; }
-    .chat-area { display: none; }
-    body.mobile-chat-open .sidebar { display: none; }
-    body.mobile-chat-open .chat-area { display: flex; }
-    body:not(.mobile-chat-open) .sidebar { display: flex; }
-    body:not(.mobile-chat-open) .chat-area { display: none; }
+    .app { grid-template-columns: 1fr; display: block; }
+    .sidebar { display: flex; height: 100vh; height: 100dvh; }
+    .chat-area { display: none; height: 100vh; height: 100dvh; }
+    body.mobile-chat-open .sidebar { display: none !important; }
+    body.mobile-chat-open .chat-area { display: flex !important; }
+    body:not(.mobile-chat-open) .sidebar { display: flex !important; }
+    body:not(.mobile-chat-open) .chat-area { display: none !important; }
     .back-btn { display: flex !important; }
   }
   
@@ -237,7 +270,13 @@
 </head>
 <body>
 
-<!-- صفحه ورود -->
+<div class="code-popup" id="code-popup">
+  <div class="code-label">کد ورود شما</div>
+  <div class="code-value" id="popup-code">------</div>
+  <div class="code-hint">این کد را در صفحه ورود وارد کنید</div>
+  <button class="code-close" onclick="document.getElementById('code-popup').classList.remove('show')">فهمیدم</button>
+</div>
+
 <div class="login-screen" id="login-screen">
   <div class="login-box">
     <div class="beta-badge">BETA</div>
@@ -265,19 +304,17 @@
 
     <div class="login-footer">
       ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
-      <span class="version">نسخه بتا v1.4</span>
+      <span class="version">نسخه بتا v1.7</span>
     </div>
   </div>
 </div>
 
-<!-- پروفایل -->
 <div class="profile-setup" id="profile-setup">
   <div class="profile-box">
     <h2>تکمیل پروفایل</h2>
     <p>برای شروع، لطفاً اطلاعات خود را وارد کنید</p>
     <div class="avatar-upload" onclick="document.getElementById('avatar-file').click()">
       <span class="avatar-text" id="avatar-preview">+</span>
-      <span class="plus-badge">+</span>
       <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="previewAvatar(event)">
     </div>
     <div class="profile-input-group"><input type="text" id="profile-name" placeholder="نام" required></div>
@@ -288,15 +325,14 @@
       <div class="help-tooltip" id="username-tip">این اسمی است که دیگران می‌بینند و در چت‌ها نمایش داده می‌شود.</div>
     </div>
     <div class="profile-input-group">
-      <input type="text" id="profile-id-input" placeholder="آیدی منحصر به فرد (با @)" required>
+      <input type="text" id="profile-id-input" placeholder="آیدی (با @)" required>
       <span class="help-icon" onclick="toggleTooltip('id-tip')">؟</span>
-      <div class="help-tooltip" id="id-tip">این آیدی به بقیه کمک می‌کند شما را راحت‌تر پیدا کنند و در گروه‌ها عضو کنند. فقط حروف انگلیسی، اعداد و _ - . مجاز است.</div>
+      <div class="help-tooltip" id="id-tip">این آیدی به بقیه کمک می‌کند شما را راحت‌تر پیدا کنند. فقط حروف انگلیسی، اعداد و _ - . مجاز است و باید حداقل یک حرف داشته باشد.</div>
     </div>
     <button class="new-chat-btn" style="width:100%; margin:15px 0 0 0;" onclick="completeProfile()">ذخیره و ادامه</button>
   </div>
 </div>
 
-<!-- اپ -->
 <div class="app" id="app">
   <div class="sidebar">
     <div class="sidebar-header">
@@ -312,16 +348,19 @@
         <button class="icon-btn" onclick="logout()">⎋</button>
       </div>
     </div>
-    <button class="new-chat-btn" onclick="openCreateChatModal()">➕ گفتگوی جدید</button>
+    <button class="new-chat-btn" onclick="openNewChatModal()">➕ گفتگوی جدید</button>
     <button class="new-chat-btn" style="background:var(--bg-input); color:var(--text); margin-top:0;" onclick="showContacts()">👥 مخاطبین</button>
     <div class="chats-list" id="chats-list"></div>
+    <div class="sidebar-footer">
+      ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
+      نسخه بتا v1.7
+    </div>
   </div>
   <div class="chat-area" id="chat-area">
     <div style="display:flex; justify-content:center; align-items:center; height:100%; color:var(--text-muted);">یک گفتگو را انتخاب کنید</div>
   </div>
 </div>
 
-<!-- مودال‌ها -->
 <div class="modal-overlay" id="settings-modal">
   <div class="modal">
     <h3>⚙️ تنظیمات <button onclick="document.getElementById('settings-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
@@ -333,21 +372,14 @@
       <span>فضای شخصی</span>
       <button onclick="alert('به زودی')" style="background:none; border:none; color:var(--turquoise); cursor:pointer; font-family:inherit;">ورود</button>
     </div>
-    <div class="setting-row"><span>درباره ما</span><span style="color:var(--text-muted); font-size:12px;">AVA Beta v1.4</span></div>
+    <div class="setting-row"><span>درباره ما</span><span style="color:var(--text-muted); font-size:12px;">AVA Beta v1.7</span></div>
   </div>
 </div>
 
-<div class="modal-overlay" id="create-chat-modal">
+<div class="modal-overlay" id="new-chat-modal">
   <div class="modal">
-    <h3>➕ گفتگوی جدید <button onclick="document.getElementById('create-chat-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
-    <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:10px;">
-      <input type="text" id="new-chat-name" placeholder="نام گروه یا کانال" style="width:100%; padding:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; color:var(--text); outline:none;">
-      <div style="display:flex; gap:10px; width:100%; margin-top:5px;">
-        <label style="flex:1; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="chat-type" value="group" checked> گروه</label>
-        <label style="flex:1; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="chat-type" value="channel"> کانال</label>
-      </div>
-      <button class="new-chat-btn" style="margin:15px 0 0 0; width:100%;" onclick="createNewChat()">ساختن</button>
-    </div>
+    <h3>➕ گفتگوی جدید <button onclick="document.getElementById('new-chat-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
+    <div id="new-chat-contacts" style="max-height:300px; overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -365,11 +397,17 @@
 let socket = null;
 let currentPhone = '';
 let isAdmin = false;
-let currentChatId = 'ava-chat';
+let currentChatId = null;
 let contacts = [];
 let myProfile = null;
+let adminRequests = [];
+let sentCodes = {};
+let activeChats = [];
+let chatMessages = {};
+let unreadCounts = {}; // شمارنده پیام‌های خوانده‌نشده برای هر چت
 const ADMIN_PHONE = '09037577951';
 
+// ============ بارگذاری اولیه ============
 window.addEventListener('DOMContentLoaded', () => {
   if (localStorage.getItem('ava-theme') === 'light') {
     document.body.classList.add('light-mode');
@@ -377,6 +415,23 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   const savedContacts = localStorage.getItem('ava-contacts');
   if (savedContacts) contacts = JSON.parse(savedContacts);
+
+  const savedChats = localStorage.getItem('ava-active-chats');
+  if (savedChats) activeChats = JSON.parse(savedChats);
+
+  const savedMessages = localStorage.getItem('ava-chat-messages');
+  if (savedMessages) chatMessages = JSON.parse(savedMessages);
+
+  const savedUnread = localStorage.getItem('ava-unread-counts');
+  if (savedUnread) unreadCounts = JSON.parse(savedUnread);
+
+  const savedRequests = localStorage.getItem('ava-admin-requests');
+  if (savedRequests) {
+    adminRequests = JSON.parse(savedRequests).filter(r => !r.read);
+  }
+
+  const savedSentCodes = localStorage.getItem('ava-sent-codes');
+  if (savedSentCodes) sentCodes = JSON.parse(savedSentCodes);
 
   const savedPhone = localStorage.getItem('ava-logged-in-phone');
   const savedAdmin = localStorage.getItem('ava-is-admin');
@@ -386,6 +441,7 @@ window.addEventListener('DOMContentLoaded', () => {
     currentPhone = savedPhone;
     isAdmin = savedAdmin === 'true';
     if (!socket) socket = io();
+    setupCodeListener();
     if (savedProfile) {
       myProfile = JSON.parse(savedProfile);
       enterApp();
@@ -395,11 +451,36 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+function showCodePopup(code) {
+  const popup = document.getElementById('code-popup');
+  document.getElementById('popup-code').textContent = code;
+  popup.classList.add('show');
+  
+  const codeInput = document.getElementById('login-code');
+  if (codeInput) codeInput.value = code;
+}
+
+function setupCodeListener() {
+  if (!socket) return;
+  socket.off('code-sent-direct');
+  
+  socket.on('code-sent-direct', (data) => {
+    showCodePopup(data.code);
+    const messageEl = document.getElementById('login-message');
+    if (messageEl) {
+      messageEl.textContent = '✓ کد ورود به صفحه شما ارسال شد!';
+      messageEl.style.color = 'var(--turquoise)';
+      messageEl.style.fontWeight = 'bold';
+    }
+  });
+}
+
 function requestLogin() {
   const phone = document.getElementById('login-phone').value.trim();
   if (!phone || phone.length < 11) { alert('شماره نامعتبر است'); return; }
   currentPhone = phone;
   if (!socket) socket = io();
+  setupCodeListener();
   
   if (phone === ADMIN_PHONE) {
     socket.emit('user-online', phone); 
@@ -439,7 +520,6 @@ function verifyLogin() {
   socket.emit('verify-code', { phone: currentPhone, code });
 }
 
-// پروفایل
 function showProfileSetup() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('profile-setup').classList.add('show');
@@ -472,9 +552,22 @@ function completeProfile() {
 
   if (!name || !lastName || !username || !idInput) { alert('همه فیلدها الزامی هستند'); return; }
 
-  if (idInput.startsWith('@')) idInput = idInput.slice(1);
-
-  if (!/^[a-zA-Z0-9_.-]+$/.test(idInput)) { alert('آیدی نامعتبر است'); return; }
+  if (!idInput.startsWith('@')) {
+    alert('آیدی باید حتماً با علامت @ شروع شود (مثلاً @sina_m)');
+    return;
+  }
+  
+  idInput = idInput.slice(1);
+  
+  if (!/^[a-zA-Z0-9_.-]+$/.test(idInput)) { 
+    alert('آیدی فقط می‌تواند شامل حروف انگلیسی، اعداد و _ - . باشد'); 
+    return; 
+  }
+  
+  if (!/[a-zA-Z]/.test(idInput)) {
+    alert('آیدی باید حداقل یک حرف انگلیسی داشته باشد');
+    return;
+  }
 
   const profile = {
     phone: currentPhone,
@@ -499,16 +592,16 @@ function completeProfile() {
   enterApp();
 }
 
-// ورود به اپ
 function enterApp() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('profile-setup').classList.remove('show');
   document.getElementById('app').classList.add('show');
   
+  const displayName = myProfile ? myProfile.username : currentPhone;
   if (isAdmin) {
-    document.getElementById('my-name').innerHTML = `<span style="color:var(--gold)">${myProfile ? myProfile.name : currentPhone}</span> <span style="font-size:12px;color:var(--gold)">(سازنده)</span>`;
+    document.getElementById('my-name').innerHTML = `<span style="color:var(--gold)">${displayName}</span> <span style="font-size:12px;color:var(--gold)">(سازنده)</span>`;
   } else {
-    document.getElementById('my-name').textContent = myProfile ? myProfile.username : currentPhone;
+    document.getElementById('my-name').textContent = displayName;
   }
   
   if (myProfile && myProfile.avatar) {
@@ -524,19 +617,72 @@ function enterApp() {
   }
   
   if (!socket) socket = io();
+  setupCodeListener();
   socket.emit('user-online', currentPhone);
 
   socket.on('new-message', (data) => {
+    // ذخیره پیام در حافظه
+    if (!chatMessages[data.chatId]) chatMessages[data.chatId] = [];
+    chatMessages[data.chatId].push(data.message);
+    localStorage.setItem('ava-chat-messages', JSON.stringify(chatMessages));
+    
+    // اگه توی این چت هستیم، نمایش بده
     if (data.chatId === currentChatId) {
       appendMessage(data.message);
+    } else {
+      // اگه توی این چت نیستیم، شمارنده خوانده‌نشده رو اضافه کن
+      if (data.message.senderPhone !== currentPhone && data.chatId !== 'admin-requests') {
+        unreadCounts[data.chatId] = (unreadCounts[data.chatId] || 0) + 1;
+        localStorage.setItem('ava-unread-counts', JSON.stringify(unreadCounts));
+      }
     }
-    if (isAdmin && data.chatId === 'admin-requests' && currentChatId !== 'admin-requests') {
-      alert('🔔 درخواست ورود جدید! به چت درخواست‌ها برو.');
+    
+    // اگه پیام از یه چت خصوصی جدید بود
+    if (data.chatId.startsWith('private_')) {
+      const contactId = data.chatId.replace('private_', '');
+      
+      let chat = activeChats.find(c => c.id === contactId);
+      if (!chat) {
+        chat = {
+          id: contactId,
+          username: data.message.senderName || contactId,
+          avatar: null,
+          lastMessage: data.message.text,
+          lastTime: data.message.time
+        };
+        activeChats.push(chat);
+      } else {
+        chat.lastMessage = data.message.text;
+        chat.lastTime = data.message.time;
+      }
+      localStorage.setItem('ava-active-chats', JSON.stringify(activeChats));
+      
+      buildAvaChat();
+    }
+    
+    if (isAdmin && data.chatId === 'admin-requests') {
+      const newRequest = {
+        phone: data.message.senderPhone,
+        code: data.message.code || '',
+        time: Date.now(),
+        read: false
+      };
+      
+      const exists = adminRequests.some(r => r.phone === newRequest.phone);
+      if (!exists) {
+        adminRequests.push(newRequest);
+        localStorage.setItem('ava-admin-requests', JSON.stringify(adminRequests));
+      }
+      
+      if (currentChatId === 'admin-requests') {
+        renderAdminRequestMessages();
+      }
+      
+      buildAvaChat();
     }
   });
   
   buildAvaChat();
-  if (isAdmin) buildAdminRequestsChat();
 }
 
 function logout() {
@@ -548,7 +694,6 @@ function logout() {
   }
 }
 
-// چت‌ها
 function buildAvaChat() {
   const chatsList = document.getElementById('chats-list');
   chatsList.innerHTML = '';
@@ -556,8 +701,8 @@ function buildAvaChat() {
   const avaChat = document.createElement('div');
   avaChat.className = 'chat-item';
   let welcomeText = isAdmin 
-    ? `سلام رییس! 👑✨\n\nبه پادشاهی خودت خوش اومدی! اینجا آوا هست.`
-    : 'به پیام‌رسان آوا خوش آمدی! 🎉\n\n🔹 بخش پیام‌رسانی';
+    ? `سلام رییس! 👑✨\n\nبه پادشاهی خودت خوش اومدی! اینجا آوا هست، پیام‌رسان اختصاصی و منحصربه‌فرد تو.\n\n🚀 قابلیت‌های AVA:\n💬 پیام متنی، عکس و ویدیو\n👥 گروه و کانال (به زودی)\n📞 تماس صوتی و تصویری (به زودی)\n🔒 حریم خصوصی و امنیت بالا`
+    : `به پیام‌رسان آوا خوش آمدی! 🎉\n\nاینجا AVA هست، پیام‌رسان ساده و سریع.\n\n🚀 قابلیت‌ها:\n💬 ارسال پیام، عکس و ویدیو\n👥 گروه و کانال (به زودی)\n📞 تماس صوتی (به زودی)\n🔒 امنیت بالا\n\nبرای شروع، از بخش مخاطبین، آیدی دوستانت رو اضافه کن و شروع به چت کن.\n\nساخته شده توسط سینا موسی‌خانی`;
   
   avaChat.innerHTML = `
     <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark);">آ</div>
@@ -569,41 +714,121 @@ function buildAvaChat() {
   
   avaChat.onclick = () => {
     currentChatId = 'ava-chat';
+    unreadCounts['ava-chat'] = 0;
+    localStorage.setItem('ava-unread-counts', JSON.stringify(unreadCounts));
     openChatWindow('آوا (پشتیبانی)', welcomeText);
     document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
     avaChat.style.background = 'rgba(0,229,255,0.1)';
   };
   chatsList.appendChild(avaChat);
+  
+  activeChats.forEach(chat => {
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    const initial = (chat.username || chat.id).charAt(0).toUpperCase();
+    const avatarContent = chat.avatar 
+      ? `<img src="${chat.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` 
+      : initial;
+    
+    const unread = unreadCounts['private_' + chat.id] || 0;
+    const badge = unread > 0 ? `<div class="unread-badge">${unread}</div>` : '';
+    
+    div.innerHTML = `
+      <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark); overflow:hidden;">${avatarContent}</div>
+      <div class="chat-info">
+        <div class="chat-name">${chat.username || chat.id}</div>
+        <div class="chat-last">${chat.lastMessage ? chat.lastMessage.substring(0, 35) : 'شروع چت'}</div>
+      </div>
+      ${badge}
+    `;
+    
+    div.onclick = () => {
+      currentChatId = 'private_' + chat.id;
+      unreadCounts['private_' + chat.id] = 0;
+      localStorage.setItem('ava-unread-counts', JSON.stringify(unreadCounts));
+      openChatWindow(chat.username || chat.id, `شما در حال چت با ${chat.username || chat.id} هستید.`);
+      document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
+      div.style.background = 'rgba(0,229,255,0.1)';
+      
+      // بروزرسانی لیست چت‌ها (برای حذف badge)
+      setTimeout(() => buildAvaChat(), 100);
+    };
+    chatsList.appendChild(div);
+  });
+  
+  if (isAdmin) {
+    const adminChat = document.createElement('div');
+    adminChat.className = 'chat-item';
+    const unreadCount = adminRequests.filter(r => !r.read).length;
+    
+    adminChat.innerHTML = `
+      <div class="avatar" style="background:var(--turquoise-light); color:var(--bg-dark);">🔔</div>
+      <div class="chat-info">
+        <div class="chat-name" style="color:var(--turquoise-light);">درخواست‌های ورود</div>
+        <div class="chat-last">${unreadCount > 0 ? `${unreadCount} درخواست جدید` : 'درخواستی نیست'}</div>
+      </div>
+    `;
+    
+    adminChat.onclick = () => {
+      currentChatId = 'admin-requests';
+      openChatWindow('درخواست‌های ورود', 'در این بخش، شماره و کد ورود کاربران جدید نمایش داده می‌شود.');
+      document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
+      adminChat.style.background = 'rgba(0,229,255,0.1)';
+      
+      adminRequests.forEach(r => r.read = true);
+      localStorage.setItem('ava-admin-requests', JSON.stringify(adminRequests));
+    };
+    chatsList.insertBefore(adminChat, chatsList.firstChild);
+  }
 }
 
-function buildAdminRequestsChat() {
-  const chatsList = document.getElementById('chats-list');
-  const adminChat = document.createElement('div');
-  adminChat.className = 'chat-item';
-  adminChat.innerHTML = `
-    <div class="avatar" style="background:#FFB74D; color:#0A0E1A;">🔔</div>
-    <div class="chat-info">
-      <div class="chat-name" style="color:#FFB74D;">درخواست‌های ورود</div>
-      <div class="chat-last">اینجا کدهای ورود کاربران جدید نمایش داده می‌شود</div>
-    </div>
-  `;
+function renderAdminRequestMessages() {
+  const messagesArea = document.getElementById('messages-area');
+  if (!messagesArea) return;
   
-  adminChat.onclick = () => {
-    currentChatId = 'admin-requests';
-    openChatWindow('درخواست‌های ورود', 'در این بخش، شماره و کد ورود کاربران جدید نمایش داده می‌شود.');
-    document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
-    adminChat.style.background = 'rgba(255,183,77,0.1)';
-  };
-  chatsList.insertBefore(adminChat, chatsList.firstChild);
+  const existingMessages = messagesArea.querySelectorAll('.admin-request-msg');
+  existingMessages.forEach(m => m.remove());
+  
+  if (adminRequests.length === 0) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'message theirs admin-request-msg';
+    emptyDiv.innerHTML = '<div>هنوز درخواست ورودی وجود ندارد.</div>';
+    messagesArea.appendChild(emptyDiv);
+    return;
+  }
+  
+  adminRequests.forEach(req => {
+    const alreadySent = sentCodes[req.phone] === req.code;
+    const div = document.createElement('div');
+    div.className = 'message theirs admin-request-msg';
+    div.innerHTML = `
+      <div>کاربر با شماره ${req.phone} درخواست ورود دارد. کد ورود: ${req.code}</div>
+      <button onclick="sendCodeToUser('${req.phone}', '${req.code}', this)" 
+              style="background:${alreadySent ? 'var(--turquoise-dark)' : 'var(--turquoise)'}; color:var(--bg-dark); border:none; padding:8px 14px; border-radius:8px; font-family:inherit; font-weight:700; cursor:${alreadySent ? 'default' : 'pointer'}; margin-top:8px;"
+              ${alreadySent ? 'disabled' : ''}>
+        ${alreadySent ? '✓ ارسال شد' : '📤 ارسال کد به صفحه کاربر'}
+      </button>
+    `;
+    messagesArea.appendChild(div);
+  });
+  
+  messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+
+function sendCodeToUser(phone, code, btn) {
+  if (!socket) return;
+  sentCodes[phone] = code;
+  localStorage.setItem('ava-sent-codes', JSON.stringify(sentCodes));
+  socket.emit('send-code-to-user', { phone, code });
+  btn.textContent = '✓ ارسال شد';
+  btn.style.background = 'var(--turquoise-dark)';
+  btn.disabled = true;
+  btn.style.cursor = 'default';
 }
 
 function openChatWindow(chatName, welcomeMessage) {
   const chatArea = document.getElementById('chat-area');
   document.body.classList.add('mobile-chat-open');
-  
-  const guideLink = chatName.includes('آوا') 
-    ? `<br><br><a href="#" style="color:var(--turquoise); text-decoration:underline;" onclick="alert('به زودی: صفحه راهنمای کامل')">راهنمای کامل</a>` 
-    : '';
   
   chatArea.innerHTML = `
     <div class="chat-header">
@@ -613,13 +838,12 @@ function openChatWindow(chatName, welcomeMessage) {
       </div>
       <div style="font-size:12px; color:var(--text-muted);">آنلاین</div>
     </div>
-    <div class="messages-area" id="messages-area">
-      <div class="message theirs">
-        ${welcomeMessage.replace(/\n/g, '<br>')}
-        ${guideLink}
-      </div>
-    </div>
+    <div class="messages-area" id="messages-area"></div>
     <div class="input-area">
+      <input type="file" id="chat-image" accept="image/*" style="display:none" onchange="sendMedia(event, 'image')">
+      <input type="file" id="chat-video" accept="video/*" style="display:none" onchange="sendMedia(event, 'video')">
+      <button class="attach-btn" onclick="document.getElementById('chat-image').click()" title="ارسال عکس">📷</button>
+      <button class="attach-btn" onclick="document.getElementById('chat-video').click()" title="ارسال ویدیو">🎥</button>
       <input type="text" class="message-input" id="message-input" placeholder="پیام..." onkeypress="if(event.key === 'Enter') sendMessage()">
       <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
@@ -627,66 +851,165 @@ function openChatWindow(chatName, welcomeMessage) {
   chatArea.style.display = 'flex';
   chatArea.style.flexDirection = 'column';
   document.getElementById('message-input').focus();
+  
+  const messagesArea = document.getElementById('messages-area');
+  
+  // پیام خوش‌آمد
+  const welcomeDiv = document.createElement('div');
+  welcomeDiv.className = 'message theirs';
+  welcomeDiv.innerHTML = `${welcomeMessage.replace(/\n/g, '<br>')}${chatName.includes('آوا') ? '<br><br><a href="#" style="color:var(--turquoise); text-decoration:underline;" onclick="alert(\'به زودی: صفحه راهنمای کامل\')">راهنمای کامل</a><br><span style="font-size:11px;color:var(--text-muted);">ساخته شده توسط سینا موسی‌خانی</span>' : ''}`;
+  messagesArea.appendChild(welcomeDiv);
+  
+  // پیام‌های ذخیره شده برای این چت
+  if (chatMessages[currentChatId]) {
+    chatMessages[currentChatId].forEach(msg => {
+      appendMessage(msg, true);
+    });
+  }
+  
+  if (currentChatId === 'admin-requests') {
+    setTimeout(() => {
+      const firstMsg = messagesArea.querySelector('.message.theirs');
+      if (firstMsg && firstMsg.textContent.includes('در این بخش')) firstMsg.remove();
+      renderAdminRequestMessages();
+    }, 50);
+  }
 }
 
 function closeChatMobile() {
   document.body.classList.remove('mobile-chat-open');
+  currentChatId = null;
+  
+  document.getElementById('chat-area').innerHTML = `
+    <div style="display:flex; justify-content:center; align-items:center; height:100%; color:var(--text-muted);">یک گفتگو را انتخاب کنید</div>
+  `;
+  
+  buildAvaChat();
 }
 
 function sendMessage() {
   const input = document.getElementById('message-input');
   const text = input.value.trim();
-  if (!text) return;
+  if (!text || !currentChatId) return;
   socket.emit('send-message', {
     senderPhone: currentPhone,
     chatId: currentChatId,
     message: text,
     chatType: 'private',
-    chatName: 'آوا (پشتیبانی)'
+    chatName: currentChatId
   });
   input.value = '';
 }
 
-function appendMessage(msg) {
+function sendMedia(event, type) {
+  const file = event.target.files[0];
+  if (!file || !currentChatId) return;
+  
+  if (file.size > 50 * 1024 * 1024) {
+    alert('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    socket.emit('send-message', {
+      senderPhone: currentPhone,
+      chatId: currentChatId,
+      message: e.target.result,
+      type: type,
+      chatType: 'private',
+      chatName: currentChatId
+    });
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function appendMessage(msg, fromHistory = false) {
   const messagesArea = document.getElementById('messages-area');
   if (!messagesArea) return;
   const isMine = msg.senderPhone === currentPhone;
   const msgDiv = document.createElement('div');
   msgDiv.className = `message ${isMine ? 'mine' : 'theirs'}`;
+  
+  let content = '';
+  if (msg.type === 'image') {
+    content = `<img src="${msg.text}" alt="عکس">`;
+  } else if (msg.type === 'video') {
+    content = `<video src="${msg.text}" controls></video>`;
+  } else {
+    content = `<div>${msg.text}</div>`;
+  }
+  
+  // نمایش نام کاربری (نه شماره)
+  let senderDisplay = msg.senderName || 'کاربر';
+  let senderHtml = senderDisplay;
+  if (msg.senderIsAdmin) {
+    senderHtml = `<span style="color:var(--gold);">${senderDisplay} (سازنده)</span>`;
+  }
+  
   msgDiv.innerHTML = `
-    <div style="font-size:11px; opacity:0.7; margin-bottom:4px;">${msg.senderName || msg.senderPhone}</div>
-    <div>${msg.text}</div>
+    <div style="font-size:11px; opacity:0.7; margin-bottom:4px;">${senderHtml}</div>
+    ${content}
   `;
   messagesArea.appendChild(msgDiv);
-  messagesArea.scrollTop = messagesArea.scrollHeight;
+  if (!fromHistory) messagesArea.scrollTop = messagesArea.scrollHeight;
 }
 
 function openSettings() { document.getElementById('settings-modal').classList.add('show'); }
 function toggleTheme() { const isLight = document.body.classList.toggle('light-mode'); localStorage.setItem('ava-theme', isLight ? 'light' : 'dark'); }
-function openCreateChatModal() { document.getElementById('create-chat-modal').classList.add('show'); }
 
-function createNewChat() {
-  const name = document.getElementById('new-chat-name').value.trim();
-  const type = document.querySelector('input[name="chat-type"]:checked').value;
-  if (!name) { alert('نام را وارد کنید'); return; }
-  const chatId = 'chat_' + Date.now();
-  const chatsList = document.getElementById('chats-list');
-  const chatItem = document.createElement('div');
-  chatItem.className = 'chat-item';
-  chatItem.innerHTML = `
-    <div class="avatar" style="background:${type === 'group' ? '#00B8D4' : '#0097A7'}; color:#fff;">${name.charAt(0)}</div>
-    <div class="chat-info">
-      <div class="chat-name" style="color:var(--turquoise);">${name} ${type === 'channel' ? '📢' : ''}</div>
-      <div class="chat-last">هنوز پیامی نیست</div>
-    </div>
-  `;
-  chatItem.onclick = () => { currentChatId = chatId; openChatWindow(name, `به ${type === 'group' ? 'گروه' : 'کانال'} ${name} خوش آمدید!`); };
-  chatsList.prepend(chatItem);
-  document.getElementById('create-chat-modal').classList.remove('show');
-  document.getElementById('new-chat-name').value = '';
+function openNewChatModal() {
+  const container = document.getElementById('new-chat-contacts');
+  container.innerHTML = '';
+  
+  if (contacts.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">هنوز مخاطبی اضافه نکردی. اول از بخش مخاطبین، آیدی دوستانت رو اضافه کن.</div>';
+  } else {
+    contacts.forEach(contact => {
+      const div = document.createElement('div');
+      div.className = 'chat-item';
+      div.innerHTML = `
+        <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark); overflow:hidden;">${contact.avatar ? `<img src="${contact.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : (contact.username ? contact.username.charAt(0).toUpperCase() : contact.id.charAt(1).toUpperCase())}</div>
+        <div class="chat-info">
+          <div class="chat-name">${contact.username || contact.id}</div>
+          <div class="chat-last">${contact.id}</div>
+        </div>
+      `;
+      div.onclick = () => {
+        const existingChat = activeChats.find(c => c.id === contact.id);
+        
+        if (existingChat) {
+          currentChatId = 'private_' + contact.id;
+          openChatWindow(existingChat.username || contact.username || contact.id, 
+            `شما در حال چت با ${existingChat.username || contact.username || contact.id} هستید.`);
+        } else {
+          const newChat = {
+            id: contact.id,
+            username: contact.username || contact.id,
+            avatar: contact.avatar || null,
+            lastMessage: '',
+            lastTime: Date.now()
+          };
+          activeChats.push(newChat);
+          localStorage.setItem('ava-active-chats', JSON.stringify(activeChats));
+          
+          currentChatId = 'private_' + contact.id;
+          openChatWindow(contact.username || contact.id, 
+            `شما در حال چت با ${contact.username || contact.id} هستید.`);
+          
+          buildAvaChat();
+        }
+        
+        document.getElementById('new-chat-modal').classList.remove('show');
+      };
+      container.appendChild(div);
+    });
+  }
+  
+  document.getElementById('new-chat-modal').classList.add('show');
 }
 
-// مخاطبین
 function showContacts() {
   const chatsList = document.getElementById('chats-list');
   chatsList.innerHTML = '';
@@ -696,7 +1019,7 @@ function showContacts() {
   backBtn.style.background = 'var(--bg-input)';
   backBtn.style.color = 'var(--text)';
   backBtn.innerHTML = '⬅️ بازگشت';
-  backBtn.onclick = () => { buildAvaChat(); if (isAdmin) buildAdminRequestsChat(); };
+  backBtn.onclick = () => { buildAvaChat(); };
   chatsList.appendChild(backBtn);
   
   const addBtn = document.createElement('button');
@@ -717,15 +1040,33 @@ function showContacts() {
     const div = document.createElement('div');
     div.className = 'chat-item';
     div.innerHTML = `
-      <div class="avatar" style="background:#FFB74D; color:#0A0E1A;">${contact.id.charAt(1).toUpperCase()}</div>
+      <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark); overflow:hidden;">${contact.avatar ? `<img src="${contact.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : (contact.username ? contact.username.charAt(0).toUpperCase() : contact.id.charAt(1).toUpperCase())}</div>
       <div class="chat-info">
-        <div class="chat-name">${contact.id}</div>
+        <div class="chat-name">${contact.username || contact.id}</div>
         <div class="chat-last">${contact.id}</div>
       </div>
     `;
     div.onclick = () => {
-      currentChatId = 'private_' + contact.id;
-      openChatWindow(contact.id, `شما در حال چت با ${contact.id} هستید.`);
+      const existingChat = activeChats.find(c => c.id === contact.id);
+      if (existingChat) {
+        currentChatId = 'private_' + contact.id;
+        openChatWindow(existingChat.username || contact.username || contact.id, 
+          `شما در حال چت با ${existingChat.username || contact.username || contact.id} هستید.`);
+      } else {
+        const newChat = {
+          id: contact.id,
+          username: contact.username || contact.id,
+          avatar: contact.avatar || null,
+          lastMessage: '',
+          lastTime: Date.now()
+        };
+        activeChats.push(newChat);
+        localStorage.setItem('ava-active-chats', JSON.stringify(activeChats));
+        currentChatId = 'private_' + contact.id;
+        openChatWindow(contact.username || contact.id, 
+          `شما در حال چت با ${contact.username || contact.id} هستید.`);
+        buildAvaChat();
+      }
     };
     chatsList.appendChild(div);
   });
@@ -738,11 +1079,22 @@ function saveContact() {
   if (socket) {
     socket.emit('check-user-id', id, (response) => {
       if (response.exists) {
-        contacts.push({ id: id, name: response.user.name || id });
+        const exists = contacts.some(c => c.id === id);
+        if (exists) {
+          alert('این مخاطب قبلاً اضافه شده است!');
+          return;
+        }
+        
+        contacts.push({ 
+          id: id, 
+          username: response.user.username || response.user.name || id,
+          avatar: response.user.avatar || null
+        });
         localStorage.setItem('ava-contacts', JSON.stringify(contacts));
         document.getElementById('add-contact-modal').classList.remove('show');
         document.getElementById('new-contact-id').value = '';
         showContacts();
+        alert(`✓ کاربر ${response.user.username || id} به مخاطبین اضافه شد!`);
       } else {
         alert(`کاربری با آیدی ${id} پیدا نشد!`);
       }
