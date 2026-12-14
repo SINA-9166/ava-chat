@@ -22,119 +22,128 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext);
   }
 });
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
-// ============ سرویس فایل‌های استاتیک ============
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ============ API آپلود عکس ============
 app.post('/api/upload', upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشد' });
   const fileUrl = '/uploads/' + req.file.filename;
   res.json({ success: true, fileUrl });
 });
 
-// ============ مدیریت کاربران آنلاین ============
-const onlineUsers = new Map(); // socket.id -> username
+// ============ دیتابیس ساده ============
+const users = new Map();
+const pendingUsers = new Map();
+const onlineUsers = new Map(); // socket.id -> phone
+
+const ADMIN_PHONE = '09037577951';
+const ADMIN_CODE = '399166';
 
 // ============ Socket.IO ============
 io.on('connection', (socket) => {
   console.log('کاربر متصل شد:', socket.id);
 
-  // کاربر وارد می‌شود
-  socket.on('join', (username) => {
-    onlineUsers.set(socket.id, username);
-    io.emit('online-users', Array.from(onlineUsers.values()));
-    io.emit('system', `${username} آنلاین شد`);
-    console.log(`${username} وارد شد`);
+  // ثبت آنلاین
+  socket.on('user-online', (phone) => {
+    onlineUsers.set(socket.id, phone);
+    console.log(`${phone} آنلاین شد`);
   });
 
-  // پیام متنی
-  socket.on('chat-message', (data) => {
-    const sender = onlineUsers.get(socket.id) || 'ناشناس';
-    io.emit('chat-message', {
-      sender: sender,
-      text: data.text,
-      time: Date.now(),
-      type: 'text'
-    });
-  });
+  // درخواست ورود
+  socket.on('request-login', (phone) => {
+    phone = phone.trim();
+    if (!phone) { socket.emit('login-error', 'شماره نامعتبر است'); return; }
 
-  // پیام عکس (بعد از آپلود موفق)
-  socket.on('chat-image', (data) => {
-    const sender = onlineUsers.get(socket.id) || 'ناشناس';
-    io.emit('chat-message', {
-      sender: sender,
-      content: data.fileUrl,
-      time: Date.now(),
-      type: 'image'
-    });
-  });
+    if (phone === ADMIN_PHONE) {
+      socket.emit('login-pending', { phone, message: 'سلام رییس! کد ثابت خودت رو وارد کن.' });
+      return;
+    }
 
-  // ============ WebRTC Signaling برای تماس صوتی ============
-  // کاربری می‌خواهد تماس برقرار کند
-  socket.on('call-user', (data) => {
-    const targetSocket = findSocketByUsername(data.target);
-    if (targetSocket) {
-      io.to(targetSocket).emit('incoming-call', {
-        from: onlineUsers.get(socket.id),
-        offer: data.offer
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    pendingUsers.set(phone, { code, timestamp: Date.now() });
+    
+    // اطلاع به ادمین
+    const adminSocketId = findSocketByPhone(ADMIN_PHONE);
+    if (adminSocketId) {
+      console.log(`ارسال پیام به ادمین (${adminSocketId}) برای شماره ${phone}`);
+      io.to(adminSocketId).emit('new-message', {
+        chatId: 'admin-requests',
+        message: {
+          senderPhone: phone,
+          senderName: 'درخواست ورود جدید',
+          text: `کاربر با شماره ${phone} درخواست ورود دارد. کد ورود: ${code}`,
+          time: Date.now()
+        }
       });
     } else {
-      socket.emit('call-failed', { reason: 'کاربر آنلاین نیست' });
+      console.log('ادمین آنلاین نیست! پیام ذخیره نشد.');
+    }
+
+    socket.emit('login-pending', { phone, message: 'کد ورود به سازنده ارسال شد. لطفاً از او بگیرید.' });
+  });
+
+  // تایید کد
+  socket.on('verify-code', ({ phone, code }) => {
+    if (phone === ADMIN_PHONE && code === ADMIN_CODE) {
+      socket.emit('login-success', { phone, isAdmin: true });
+      return;
+    }
+
+    const pending = pendingUsers.get(phone);
+    if (pending && pending.code === code) {
+      pendingUsers.delete(phone);
+      if (!users.has(phone)) {
+        users.set(phone, { phone, name: '', username: '', id: '', avatar: '', isAdmin: false });
+      }
+      socket.emit('login-success', { phone, isAdmin: false });
+    } else {
+      socket.emit('login-error', 'کد وارد شده اشتباه است');
     }
   });
 
-  // کاربر تماس را پاسخ می‌دهد
-  socket.on('answer-call', (data) => {
-    const targetSocket = findSocketByUsername(data.target);
-    if (targetSocket) {
-      io.to(targetSocket).emit('call-answered', {
-        from: onlineUsers.get(socket.id),
-        answer: data.answer
-      });
+  // ثبت پروفایل
+  socket.on('complete-profile', (data) => {
+    if (data.phone && users.has(data.phone)) {
+      const user = users.get(data.phone);
+      user.name = data.name || '';
+      user.username = data.username || '';
+      user.id = data.id || '';
+      user.avatar = data.avatar || '';
+      users.set(data.phone, user);
     }
   });
 
-  // تبادل ICE candidate
-  socket.on('ice-candidate', (data) => {
-    const targetSocket = findSocketByUsername(data.target);
-    if (targetSocket) {
-      io.to(targetSocket).emit('ice-candidate', {
-        from: onlineUsers.get(socket.id),
-        candidate: data.candidate
-      });
+  // بررسی آیدی
+  socket.on('check-user-id', (id, callback) => {
+    let foundUser = null;
+    for (const [phone, user] of users.entries()) {
+      if (user.id === id) { foundUser = user; break; }
     }
-  });
-
-  // پایان تماس
-  socket.on('end-call', (data) => {
-    const targetSocket = findSocketByUsername(data.target);
-    if (targetSocket) {
-      io.to(targetSocket).emit('call-ended');
+    if (foundUser) {
+      callback({ exists: true, user: { id: foundUser.id, name: foundUser.name, phone: foundUser.phone } });
+    } else {
+      callback({ exists: false });
     }
   });
 
   // قطع اتصال
   socket.on('disconnect', () => {
-    const username = onlineUsers.get(socket.id);
-    if (username) {
+    const phone = onlineUsers.get(socket.id);
+    if (phone) {
       onlineUsers.delete(socket.id);
-      io.emit('online-users', Array.from(onlineUsers.values()));
-      io.emit('system', `${username} آفلاین شد`);
+      console.log(`${phone} آفلاین شد`);
     }
   });
 });
 
-// پیدا کردن socket.id با نام کاربری
-function findSocketByUsername(username) {
-  for (const [id, name] of onlineUsers.entries()) {
-    if (name === username) return id;
+function findSocketByPhone(phone) {
+  for (const [id, userPhone] of onlineUsers.entries()) {
+    if (userPhone === phone) return id;
   }
   return null;
 }
 
-// ============ شروع سرور ============
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`سرور AVA روی پورت ${PORT} اجرا شد`);
