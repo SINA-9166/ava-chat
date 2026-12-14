@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>AVA — پیام‌رسان (نسخه بتا)</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="/socket.io/socket.io.js"></script>
@@ -18,20 +18,36 @@
     --border: rgba(0,229,255,0.15);
     --my-bubble: #00B8D4;
     --their-bubble: #1C2538;
+    --gold: #FFD700;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body.light-mode {
+    --bg-dark: #f0f4f8;
+    --bg-panel: #ffffff;
+    --bg-input: #e2e8f0;
+    --text: #1a202c;
+    --text-muted: #718096;
+    --border: rgba(0, 184, 212, 0.3);
+    --my-bubble: #00B8D4;
+    --their-bubble: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Vazirmatn', Tahoma, sans-serif;
     background: var(--bg-dark);
-    height: 100vh; color: var(--text); overflow: hidden; direction: rtl;
+    height: 100vh; height: 100dvh; color: var(--text); overflow: hidden; direction: rtl;
+    transition: background 0.3s, color 0.3s;
   }
+
+  /* صفحه ورود */
   .login-screen {
     position: fixed; inset: 0;
     background: linear-gradient(135deg, #0A0E1A 0%, #0F1A2A 100%);
     display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
   }
   .login-box {
-    background: var(--bg-panel); border-radius: 24px; padding: 44px 36px 28px;
+    background: var(--bg-panel); border-radius: 24px; padding: 40px 30px 25px;
     max-width: 400px; width: 100%; text-align: center;
     border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,229,255,0.15);
     position: relative;
@@ -43,12 +59,12 @@
     border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 1px;
   }
   .login-logo {
-    width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 24px;
+    width: 90px; height: 90px; margin: 0 auto 20px; border-radius: 24px;
     overflow: hidden; box-shadow: 0 8px 30px rgba(0,229,255,0.4);
   }
   .login-logo svg { width: 100%; height: 100%; display: block; }
   .login-box h1 { font-size: 32px; color: var(--turquoise); letter-spacing: 8px; margin-bottom: 4px; }
-  .login-box .tagline { color: var(--text-muted); font-size: 12px; letter-spacing: 3px; margin-bottom: 30px; }
+  .login-box .tagline { color: var(--text-muted); font-size: 12px; letter-spacing: 3px; margin-bottom: 25px; }
   .login-box input {
     width: 100%; padding: 14px 18px; background: var(--bg-input);
     border: 2px solid var(--border); border-radius: 12px; color: var(--text);
@@ -71,117 +87,152 @@
     display: inline-block; background: rgba(0,229,255,0.1); color: var(--turquoise);
     padding: 2px 10px; border-radius: 10px; font-size: 10.5px; margin-top: 6px; letter-spacing: 1px;
   }
-  .app { display: none; height: 100vh; grid-template-columns: 320px 1fr; }
+
+  /* پروفایل */
+  .profile-setup {
+    position: fixed; inset: 0;
+    background: var(--bg-dark); z-index: 200;
+    display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+  }
+  .profile-setup.show { display: flex; }
+  .profile-box {
+    background: var(--bg-panel); border-radius: 24px; padding: 30px;
+    max-width: 450px; width: 100%; border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .profile-box h2 { color: var(--turquoise); text-align: center; margin-bottom: 5px; }
+  .profile-box p { color: var(--text-muted); text-align: center; font-size: 12.5px; margin-bottom: 25px; }
+
+  .avatar-upload {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: var(--turquoise); margin: 0 auto 22px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,229,255,0.4);
+  }
+  .avatar-upload:hover { filter: brightness(1.08); }
+  .avatar-upload .avatar-text { font-size: 44px; color: #fff; font-weight: bold; }
+  .avatar-upload img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-upload .plus-badge {
+    position: absolute; bottom: 2px; left: 2px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #0A0E1A; border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; font-weight: bold;
+    pointer-events: none;
+  }
+
+  .profile-input-group { position: relative; margin-bottom: 14px; }
+  .profile-input-group input {
+    width: 100%; padding: 14px 15px; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+    font-family: inherit; font-size: 14px; outline: none; transition: border .2s;
+  }
+  .profile-input-group input:focus { border-color: var(--turquoise); }
+
+  .help-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(0,229,255,0.15); border: 1px solid rgba(0,229,255,0.5);
+    color: var(--turquoise); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none;
+  }
+  .help-icon:hover { background: rgba(0,229,255,0.3); }
+
+  .help-tooltip {
+    display: none; position: absolute; left: 0; top: 105%;
+    width: 100%; background: #1a2332; color: #cfe8f0;
+    border: 1px solid rgba(0,229,255,0.4); border-radius: 10px;
+    padding: 10px 14px; font-size: 12px; line-height: 1.8;
+    z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .help-tooltip.show { display: block; }
+
+  /* اپلیکیشن */
+  .app { display: none; height: 100vh; height: 100dvh; grid-template-columns: 340px 1fr; }
   .app.show { display: grid; }
-  .sidebar { background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-  .sidebar-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  
+  .sidebar { background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; height: 100%; }
+  .sidebar-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .user-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
   .avatar {
     width: 42px; height: 42px; border-radius: 50%; background: var(--turquoise);
     color: var(--bg-dark); display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 18px; flex-shrink: 0;
+    font-weight: 800; font-size: 18px; flex-shrink: 0; overflow: hidden;
   }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .user-details { min-width: 0; }
   .user-name { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .user-status { font-size: 11.5px; color: var(--text-muted); }
-  .logout-btn { background: transparent; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 8px; transition: all .2s; }
-  .logout-btn:hover { background: rgba(255,255,255,0.05); color: var(--turquoise); }
+  .header-btns { display: flex; gap: 5px; }
+  .icon-btn { background: transparent; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 8px; transition: all .2s; }
+  .icon-btn:hover { background: rgba(255,255,255,0.05); color: var(--turquoise); }
+  
   .new-chat-btn {
-    margin: 14px 20px 0; padding: 11px; background: var(--turquoise); color: var(--bg-dark);
-    border: none; border-radius: 10px; font-family: inherit; font-size: 13.5px;
-    font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .2s;
+    margin: 12px 15px; padding: 12px; background: var(--turquoise); color: var(--bg-dark);
+    border: none; border-radius: 10px; font-family: inherit; font-size: 14px;
+    font-weight: 700; cursor: pointer; transition: all .2s;
   }
   .new-chat-btn:hover { background: var(--turquoise-dark); }
-  .search-box { margin: 14px 20px 10px; }
-  .search-box input {
-    width: 100%; padding: 9px 14px; background: var(--bg-input); border: 1px solid var(--border);
-    border-radius: 10px; color: var(--text); font-family: inherit; font-size: 13px; outline: none;
-  }
-  .search-box input:focus { border-color: var(--turquoise); }
-  .chats-list { flex: 1; overflow-y: auto; padding: 6px 10px 10px; }
+
+  .chats-list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
   .chat-item {
     display: flex; align-items: center; gap: 12px; padding: 12px 10px;
     border-radius: 10px; cursor: pointer; transition: background .15s; margin-bottom: 2px;
   }
   .chat-item:hover { background: rgba(0,229,255,0.05); }
-  .chat-item.active { background: rgba(0,229,255,0.12); }
   .chat-item .chat-info { flex: 1; min-width: 0; }
-  .chat-item .chat-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-item .chat-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 5px;}
   .chat-item .chat-last { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .chat-item .chat-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-  .chat-item .chat-time { font-size: 10.5px; color: var(--text-muted); }
-  .unread-badge { background: var(--turquoise); color: var(--bg-dark); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; min-width: 18px; text-align: center; }
-  .group-icon { background: linear-gradient(135deg, var(--turquoise), #0097A7); }
-  .sidebar-footer {
-    padding: 12px 20px; border-top: 1px solid var(--border); background: rgba(0,229,255,0.02);
-    text-align: center; font-size: 10.5px; color: var(--text-muted); line-height: 1.7;
-  }
-  .sidebar-footer .author { color: var(--turquoise); font-weight: 700; }
-  .sidebar-footer .version { display: inline-block; background: rgba(0,229,255,0.1); color: var(--turquoise); padding: 1px 8px; border-radius: 8px; font-size: 9.5px; margin-top: 3px; letter-spacing: 1px; }
+
   .chat-area {
     display: flex; flex-direction: column; background: var(--bg-dark);
     background-image: radial-gradient(circle at 20% 30%, rgba(0,229,255,0.03) 0%, transparent 40%),
-                       radial-gradient(circle at 80% 70%, rgba(0,229,255,0.03) 0%, transparent 40%);
-    overflow: hidden;
+                      radial-gradient(circle at 80% 70%, rgba(0,229,255,0.03) 0%, transparent 40%);
+    overflow: hidden; height: 100%;
   }
-  .chat-header { padding: 14px 24px; background: var(--bg-panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; min-height: 70px; }
-  .chat-header-info { flex: 1; min-width: 0; }
-  .chat-header-name { font-weight: 700; font-size: 15.5px; }
-  .chat-header-status { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-  .chat-header-actions { display: flex; gap: 4px; }
-  .icon-btn { background: transparent; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 8px 10px; border-radius: 8px; transition: all .2s; }
-  .icon-btn:hover { background: rgba(255,255,255,0.05); color: var(--turquoise); }
-  .messages-area { flex: 1; overflow-y: auto; padding: 20px 30px; display: flex; flex-direction: column; gap: 8px; }
-  .empty-chat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; padding: 40px; }
-  .empty-chat .big-icon { font-size: 64px; opacity: 0.3; margin-bottom: 16px; }
-  .empty-chat h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
-  .message { max-width: 70%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.7; word-wrap: break-word; position: relative; animation: fadeIn .2s; }
+  .chat-header { padding: 15px 20px; border-bottom: 1px solid var(--border); background: var(--bg-panel); display: flex; justify-content: space-between; align-items: center; min-height: 70px;}
+  .messages-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
+  
+  .message { max-width: 85%; padding: 10px 15px; border-radius: 14px; font-size: 14px; line-height: 1.8; margin-bottom: 10px; animation: fadeIn 0.2s;}
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-  .message.mine { align-self: flex-start; background: var(--my-bubble); color: #fff; border-bottom-right-radius: 4px; }
-  .message.theirs { align-self: flex-end; background: var(--their-bubble); color: var(--text); border-bottom-left-radius: 4px; }
-  .message .sender-name { font-size: 11px; font-weight: 700; color: var(--turquoise); margin-bottom: 4px; }
-  .message .msg-time { font-size: 10px; opacity: 0.6; margin-top: 4px; text-align: left; }
-  .message img { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
-  .input-area { padding: 14px 24px; background: var(--bg-panel); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; }
-  .input-actions { display: flex; gap: 4px; }
-  .input-actions button { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 8px 10px; border-radius: 8px; transition: all .2s; }
-  .input-actions button:hover { background: rgba(255,255,255,0.05); color: var(--turquoise); }
-  .message-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 11px 16px; color: var(--text); font-family: inherit; font-size: 14.5px; outline: none; resize: none; min-height: 44px; max-height: 120px; transition: border .2s; }
+  .message.mine { align-self: flex-start; background: var(--my-bubble); color: #fff; border-bottom-right-radius: 4px;}
+  .message.theirs { align-self: flex-end; background: var(--their-bubble); color: var(--text); border-bottom-left-radius: 4px;}
+  
+  .input-area { padding: 12px 15px; background: var(--bg-panel); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .message-input { flex: 1; background: var(--bg-input); border: none; border-radius: 12px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 14.5px; outline: none; resize: none; min-height: 44px; max-height: 120px; transition: border .2s; }
   .message-input:focus { border-color: var(--turquoise); }
   .send-btn { background: var(--turquoise); color: var(--bg-dark); border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
   .send-btn:hover { background: var(--turquoise-dark); transform: scale(1.05); }
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
   .modal-overlay.show { display: flex; }
-  .modal { background: var(--bg-panel); border-radius: 20px; padding: 28px; max-width: 420px; width: 100%; border: 1px solid var(--border); }
-  .modal h3 { color: var(--turquoise); font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  .modal input, .modal textarea { width: 100%; padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; margin-bottom: 12px; }
-  .modal input:focus, .modal textarea:focus { border-color: var(--turquoise); }
-  .modal textarea { min-height: 70px; resize: vertical; }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
-  .modal-actions button { padding: 10px 20px; border-radius: 10px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; border: none; }
-  .modal-actions .cancel { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
-  .modal-actions .primary { background: var(--turquoise); color: var(--bg-dark); }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--turquoise); color: var(--bg-dark); padding: 12px 24px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,229,255,0.4); transition: transform .3s; z-index: 1000; }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background: #c62828; color: #fff; }
-  /* ========== تماس صوتی ========== */
-  .call-overlay { position: fixed; inset: 0; background: rgba(10,14,26,0.95); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
-  .call-overlay.show { display: flex; }
-  .call-overlay .call-avatar { width: 120px; height: 120px; border-radius: 50%; background: var(--turquoise); color: var(--bg-dark); display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; }
-  .call-overlay .call-name { font-size: 24px; font-weight: 700; color: var(--turquoise); }
-  .call-overlay .call-status { font-size: 14px; color: var(--text-muted); }
-  .call-overlay .call-actions { display: flex; gap: 16px; margin-top: 20px; }
-  .call-overlay .call-btn { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
-  .call-overlay .call-btn.accept { background: #4CAF50; color: #fff; }
-  .call-overlay .call-btn.reject { background: #c62828; color: #fff; }
-  .call-overlay .call-btn.end { background: #c62828; color: #fff; }
+  .modal { background: var(--bg-panel); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; border: 1px solid var(--border); }
+  .modal h3 { color: var(--turquoise); margin-bottom: 20px; display: flex; justify-content: space-between; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .setting-row:last-child { border-bottom: none; }
+  
+  .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #555; transition: .4s; border-radius: 34px; }
+  .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; transition: .4s; border-radius: 50%; }
+  input:checked + .slider { background: var(--turquoise); }
+  input:checked + .slider:before { transform: translateX(24px); }
+
   @media (max-width: 768px) {
     .app { grid-template-columns: 1fr; }
     .sidebar { display: none; }
-    .app.mobile-chat .sidebar { display: none; }
+    .chat-area { display: none; }
+    body.mobile-chat-open .sidebar { display: none; }
+    body.mobile-chat-open .chat-area { display: flex; }
+    body:not(.mobile-chat-open) .sidebar { display: flex; }
+    body:not(.mobile-chat-open) .chat-area { display: none; }
     .back-btn { display: flex !important; }
   }
-  .back-btn { display: none; background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 6px 10px; border-radius: 8px; }
+  
+  .back-btn { display: none; background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 6px; margin-left: 10px; }
 </style>
 </head>
 <body>
@@ -200,589 +251,512 @@
     </div>
     <h1>AVA</h1>
     <div class="tagline">SIMPLE • FAST • SECURE</div>
-    <input type="text" id="login-username" placeholder="نام کاربری‌ات را وارد کن" maxlength="20">
-    <button onclick="login()">ورود به AVA</button>
+    
+    <div id="phone-step">
+      <input type="text" id="login-phone" placeholder="شماره موبایل" maxlength="11" inputmode="numeric">
+      <button onclick="requestLogin()">درخواست کد ورود</button>
+    </div>
+
+    <div id="code-step" style="display:none;">
+      <p id="login-message" style="font-size:13px; color:var(--text-muted); margin-bottom:15px;"></p>
+      <input type="text" id="login-code" placeholder="کد ۶ رقمی" maxlength="6" inputmode="numeric">
+      <button onclick="verifyLogin()">تایید و ورود</button>
+    </div>
+
     <div class="login-footer">
       ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
-      <span class="version">نسخه بتا v1.0</span>
+      <span class="version">نسخه بتا v1.4</span>
     </div>
   </div>
 </div>
 
-<!-- اپلیکیشن -->
+<!-- پروفایل -->
+<div class="profile-setup" id="profile-setup">
+  <div class="profile-box">
+    <h2>تکمیل پروفایل</h2>
+    <p>برای شروع، لطفاً اطلاعات خود را وارد کنید</p>
+    <div class="avatar-upload" onclick="document.getElementById('avatar-file').click()">
+      <span class="avatar-text" id="avatar-preview">+</span>
+      <span class="plus-badge">+</span>
+      <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="previewAvatar(event)">
+    </div>
+    <div class="profile-input-group"><input type="text" id="profile-name" placeholder="نام" required></div>
+    <div class="profile-input-group"><input type="text" id="profile-lastname" placeholder="نام خانوادگی" required></div>
+    <div class="profile-input-group">
+      <input type="text" id="profile-username" placeholder="نام کاربری" required>
+      <span class="help-icon" onclick="toggleTooltip('username-tip')">؟</span>
+      <div class="help-tooltip" id="username-tip">این اسمی است که دیگران می‌بینند و در چت‌ها نمایش داده می‌شود.</div>
+    </div>
+    <div class="profile-input-group">
+      <input type="text" id="profile-id-input" placeholder="آیدی منحصر به فرد (با @)" required>
+      <span class="help-icon" onclick="toggleTooltip('id-tip')">؟</span>
+      <div class="help-tooltip" id="id-tip">این آیدی به بقیه کمک می‌کند شما را راحت‌تر پیدا کنند و در گروه‌ها عضو کنند. فقط حروف انگلیسی، اعداد و _ - . مجاز است.</div>
+    </div>
+    <button class="new-chat-btn" style="width:100%; margin:15px 0 0 0;" onclick="completeProfile()">ذخیره و ادامه</button>
+  </div>
+</div>
+
+<!-- اپ -->
 <div class="app" id="app">
-  <div class="sidebar" id="sidebar">
+  <div class="sidebar">
     <div class="sidebar-header">
       <div class="user-info">
         <div class="avatar" id="my-avatar">؟</div>
         <div class="user-details">
           <div class="user-name" id="my-name">—</div>
-          <div class="user-status" id="online-count">آنلاین</div>
+          <div class="user-status">آنلاین</div>
         </div>
       </div>
-      <button class="logout-btn" onclick="logout()" title="خروج">⎋</button>
+      <div class="header-btns">
+        <button class="icon-btn" onclick="openSettings()">⚙️</button>
+        <button class="icon-btn" onclick="logout()">⎋</button>
+      </div>
     </div>
-    <button class="new-chat-btn" onclick="openNewChatModal()">➕ گفتگوی جدید</button>
-    <div class="search-box">
-      <input type="text" id="search-input" placeholder="جستجو در چت‌ها..." oninput="renderChats()">
-    </div>
+    <button class="new-chat-btn" onclick="openCreateChatModal()">➕ گفتگوی جدید</button>
+    <button class="new-chat-btn" style="background:var(--bg-input); color:var(--text); margin-top:0;" onclick="showContacts()">👥 مخاطبین</button>
     <div class="chats-list" id="chats-list"></div>
-    <div class="sidebar-footer">
-      ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
-      <span class="version">نسخه بتا v1.0</span>
-    </div>
   </div>
-
   <div class="chat-area" id="chat-area">
-    <div class="chat-header" id="chat-header">
-      <button class="back-btn" onclick="closeChat()">→</button>
-      <div class="chat-header-info">
-        <div class="chat-header-name" id="chat-title">به AVA خوش آمدی</div>
-        <div class="chat-header-status" id="chat-subtitle">یک گفتگو انتخاب کن</div>
-      </div>
-      <div class="chat-header-actions" id="chat-actions"></div>
-    </div>
-    <div class="messages-area" id="messages-area">
-      <div class="empty-chat" id="empty-chat">
-        <div class="big-icon">💬</div>
-        <h3>به AVA خوش آمدی</h3>
-        <p>یک گفتگوی جدید بساز و شروع به پیام دادن کن</p>
-        <p style="font-size:11px;margin-top:20px;opacity:0.5;">نسخه بتا v1.0 — ساخته شده توسط سینا موسی‌خانی</p>
-      </div>
-    </div>
-    <div class="input-area" id="input-area" style="display:none">
-      <div class="input-actions">
-        <button onclick="document.getElementById('image-input').click()" title="ارسال عکس">📷</button>
-        <input type="file" id="image-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
-      </div>
-      <textarea class="message-input" id="message-input" placeholder="پیام بنویس..." onkeydown="handleKeyPress(event)" oninput="autoResize(this)"></textarea>
-      <button class="send-btn" onclick="sendMessage()">➤</button>
-    </div>
+    <div style="display:flex; justify-content:center; align-items:center; height:100%; color:var(--text-muted);">یک گفتگو را انتخاب کنید</div>
   </div>
 </div>
 
-<!-- مودال گفتگوی جدید -->
-<div class="modal-overlay" id="new-chat-modal">
+<!-- مودال‌ها -->
+<div class="modal-overlay" id="settings-modal">
   <div class="modal">
-    <h3>➕ گفتگوی جدید</h3>
-    <input type="text" id="new-chat-name" placeholder="نام مخاطب (باید آنلاین باشد)" maxlength="30">
-    <div class="modal-actions">
-      <button class="cancel" onclick="closeNewChatModal()">لغو</button>
-      <button class="primary" onclick="createNewChat()">ساختن</button>
+    <h3>⚙️ تنظیمات <button onclick="document.getElementById('settings-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
+    <div class="setting-row">
+      <span>حالت تاریک / روشن</span>
+      <label class="switch"><input type="checkbox" id="theme-toggle" onchange="toggleTheme()"><span class="slider"></span></label>
+    </div>
+    <div class="setting-row">
+      <span>فضای شخصی</span>
+      <button onclick="alert('به زودی')" style="background:none; border:none; color:var(--turquoise); cursor:pointer; font-family:inherit;">ورود</button>
+    </div>
+    <div class="setting-row"><span>درباره ما</span><span style="color:var(--text-muted); font-size:12px;">AVA Beta v1.4</span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="create-chat-modal">
+  <div class="modal">
+    <h3>➕ گفتگوی جدید <button onclick="document.getElementById('create-chat-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
+    <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:10px;">
+      <input type="text" id="new-chat-name" placeholder="نام گروه یا کانال" style="width:100%; padding:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; color:var(--text); outline:none;">
+      <div style="display:flex; gap:10px; width:100%; margin-top:5px;">
+        <label style="flex:1; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="chat-type" value="group" checked> گروه</label>
+        <label style="flex:1; display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="radio" name="chat-type" value="channel"> کانال</label>
+      </div>
+      <button class="new-chat-btn" style="margin:15px 0 0 0; width:100%;" onclick="createNewChat()">ساختن</button>
     </div>
   </div>
 </div>
 
-<!-- اورلی تماس صوتی -->
-<div class="call-overlay" id="call-overlay">
-  <div class="call-avatar" id="call-avatar">?</div>
-  <div class="call-name" id="call-name">—</div>
-  <div class="call-status" id="call-status">در حال اتصال...</div>
-  <div class="call-actions" id="call-actions"></div>
+<div class="modal-overlay" id="add-contact-modal">
+  <div class="modal">
+    <h3>➕ افزودن مخاطب <button onclick="document.getElementById('add-contact-modal').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">×</button></h3>
+    <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:10px;">
+      <input type="text" id="new-contact-id" placeholder="آیدی طرف (مثلاً @sina_m)" style="width:100%; padding:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; color:var(--text); outline:none;">
+      <button class="new-chat-btn" style="margin:15px 0 0 0; width:100%;" onclick="saveContact()">ذخیره مخاطب</button>
+    </div>
+  </div>
 </div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-// ============ متغیرها ============
 let socket = null;
-let currentUser = null;
-let chats = [];
-let currentChatId = null;
-let onlineUsers = [];
-let pendingOffer = null;
-let currentCallTarget = null;
+let currentPhone = '';
+let isAdmin = false;
+let currentChatId = 'ava-chat';
+let contacts = [];
+let myProfile = null;
+const ADMIN_PHONE = '09037577951';
 
-let peerConnection = null;
-let localStream = null;
-let remoteAudio = null;
+window.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('ava-theme') === 'light') {
+    document.body.classList.add('light-mode');
+    document.getElementById('theme-toggle').checked = true;
+  }
+  const savedContacts = localStorage.getItem('ava-contacts');
+  if (savedContacts) contacts = JSON.parse(savedContacts);
 
-const STORAGE_USER = 'ava_user';
-
-// ============ ورود ============
-function login() {
-  const input = document.getElementById('login-username');
-  const name = input.value.trim();
-  if (!name) { showToast('نام کاربری را وارد کن', 'error'); return; }
+  const savedPhone = localStorage.getItem('ava-logged-in-phone');
+  const savedAdmin = localStorage.getItem('ava-is-admin');
+  const savedProfile = localStorage.getItem('ava-profile');
   
-  currentUser = name;
-  localStorage.setItem(STORAGE_USER, name);
-  
-  // اتصال به سرور
-  socket = io();
-  
-  socket.on('connect', () => {
-    socket.emit('join', currentUser);
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').classList.add('show');
-    document.getElementById('my-name').textContent = name;
-    document.getElementById('my-avatar').textContent = name.charAt(0).toUpperCase();
-    
-    // بارگذاری چت‌های قبلی از localStorage (فقط برای تاریخچه)
-    const saved = localStorage.getItem('ava_chats_' + name);
-    if (saved) chats = JSON.parse(saved);
-    renderChats();
-    showToast(`خوش آمدی ${name}!`);
-  });
-  
-  // ============ Socket Events ============
-  socket.on('online-users', (users) => {
-    onlineUsers = users;
-    document.getElementById('online-count').textContent = users.length + ' آنلاین';
-  });
-  
-  socket.on('system', (msg) => {
-    // پیام سیستم (ورود/خروج)
-    console.log('System:', msg);
-  });
-  
-  socket.on('chat-message', (data) => {
-    // پیدا کردن چت مربوطه
-    let chat = chats.find(c => c.name === data.sender);
-    if (!chat) {
-      // چت جدید بساز
-      chat = createChatObject(data.sender);
+  if (savedPhone) {
+    currentPhone = savedPhone;
+    isAdmin = savedAdmin === 'true';
+    if (!socket) socket = io();
+    if (savedProfile) {
+      myProfile = JSON.parse(savedProfile);
+      enterApp();
+    } else {
+      showProfileSetup();
     }
-    
-    chat.messages.push({
-      sender: data.sender,
-      content: data.type === 'image' ? data.content : data.text,
-      type: data.type,
-      time: data.time
-    });
-    chat.lastMessage = data.type === 'image' ? '📷 عکس' : data.text;
-    chat.lastTime = data.time;
-    
-    if (currentChatId !== chat.id) chat.unread = (chat.unread || 0) + 1;
-    
-    saveChats();
-    renderChats();
-    if (currentChatId === chat.id) renderMessages();
+  }
+});
+
+function requestLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  if (!phone || phone.length < 11) { alert('شماره نامعتبر است'); return; }
+  currentPhone = phone;
+  if (!socket) socket = io();
+  
+  if (phone === ADMIN_PHONE) {
+    socket.emit('user-online', phone); 
+  }
+
+  socket.emit('request-login', phone);
+  
+  socket.on('login-pending', (data) => {
+    document.getElementById('phone-step').style.display = 'none';
+    document.getElementById('code-step').style.display = 'block';
+    document.getElementById('login-message').textContent = data.message;
   });
   
-  socket.on('call-failed', (data) => {
-    showToast(data.reason, 'error');
-    endCall();
-  });
-  
-  socket.on('incoming-call', (data) => {
-    pendingOffer = data.offer;
-    currentCallTarget = data.from;
-    showIncomingCall(data.from);
-  });
-  
-  socket.on('call-answered', async (data) => {
-    // ما تماس گرفتیم و طرف جواب داد
-    if (peerConnection) {
-      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-      document.getElementById('call-status').textContent = 'در حال مکالمه...';
+  socket.on('login-success', (data) => {
+    localStorage.setItem('ava-logged-in-phone', data.phone);
+    if (data.isAdmin) {
+      localStorage.setItem('ava-is-admin', 'true');
+      isAdmin = true;
+    }
+    currentPhone = data.phone;
+    socket.emit('user-online', currentPhone);
+    
+    if (localStorage.getItem('ava-profile')) {
+      myProfile = JSON.parse(localStorage.getItem('ava-profile'));
+      enterApp();
+    } else {
+      showProfileSetup();
     }
   });
   
-  socket.on('ice-candidate', async (data) => {
-    if (peerConnection && data.candidate) {
-      try {
-        await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
-      } catch (e) { console.error('ICE error:', e); }
+  socket.on('login-error', (msg) => alert(msg));
+}
+
+function verifyLogin() {
+  const code = document.getElementById('login-code').value.trim();
+  if (!code) { alert('کد را وارد کنید'); return; }
+  socket.emit('verify-code', { phone: currentPhone, code });
+}
+
+// پروفایل
+function showProfileSetup() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('profile-setup').classList.add('show');
+  const preview = document.getElementById('avatar-preview');
+  preview.textContent = '+';
+  preview.style.background = 'transparent';
+}
+
+function getRandomColor() {
+  const colors = ['#E57373', '#64B5F6', '#81C784', '#FFB74D', '#BA68C8', '#4DB6AC'];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function previewAvatar(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('avatar-preview').innerHTML =
+      `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function completeProfile() {
+  const name = document.getElementById('profile-name').value.trim();
+  const lastName = document.getElementById('profile-lastname').value.trim();
+  const username = document.getElementById('profile-username').value.trim();
+  let idInput = document.getElementById('profile-id-input').value.trim();
+
+  if (!name || !lastName || !username || !idInput) { alert('همه فیلدها الزامی هستند'); return; }
+
+  if (idInput.startsWith('@')) idInput = idInput.slice(1);
+
+  if (!/^[a-zA-Z0-9_.-]+$/.test(idInput)) { alert('آیدی نامعتبر است'); return; }
+
+  const profile = {
+    phone: currentPhone,
+    name: name,
+    lastName: lastName,
+    username: username,
+    id: '@' + idInput,
+    avatar: document.getElementById('avatar-preview').querySelector('img')?.src || null,
+    isAdmin: isAdmin
+  };
+
+  if (!profile.avatar) {
+    profile.avatarColor = getRandomColor();
+    profile.avatarInitial = (username || name).charAt(0).toUpperCase();
+  }
+
+  localStorage.setItem('ava-profile', JSON.stringify(profile));
+  myProfile = profile;
+  if (socket) socket.emit('complete-profile', profile);
+
+  document.getElementById('profile-setup').classList.remove('show');
+  enterApp();
+}
+
+// ورود به اپ
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('profile-setup').classList.remove('show');
+  document.getElementById('app').classList.add('show');
+  
+  if (isAdmin) {
+    document.getElementById('my-name').innerHTML = `<span style="color:var(--gold)">${myProfile ? myProfile.name : currentPhone}</span> <span style="font-size:12px;color:var(--gold)">(سازنده)</span>`;
+  } else {
+    document.getElementById('my-name').textContent = myProfile ? myProfile.username : currentPhone;
+  }
+  
+  if (myProfile && myProfile.avatar) {
+    document.getElementById('my-avatar').innerHTML =
+      `<img src="${myProfile.avatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+  } else {
+    const initial = myProfile && myProfile.avatarInitial
+      ? myProfile.avatarInitial
+      : (myProfile ? (myProfile.username || myProfile.name).charAt(0) : currentPhone.slice(-2)).toUpperCase();
+    document.getElementById('my-avatar').textContent = initial;
+    document.getElementById('my-avatar').style.background =
+      (myProfile && myProfile.avatarColor) ? myProfile.avatarColor : getRandomColor();
+  }
+  
+  if (!socket) socket = io();
+  socket.emit('user-online', currentPhone);
+
+  socket.on('new-message', (data) => {
+    if (data.chatId === currentChatId) {
+      appendMessage(data.message);
+    }
+    if (isAdmin && data.chatId === 'admin-requests' && currentChatId !== 'admin-requests') {
+      alert('🔔 درخواست ورود جدید! به چت درخواست‌ها برو.');
     }
   });
   
-  socket.on('call-ended', () => {
-    showToast('تماس پایان یافت');
-    endCall();
-  });
+  buildAvaChat();
+  if (isAdmin) buildAdminRequestsChat();
 }
 
 function logout() {
-  if (!confirm('از حساب خارج شوی؟')) return;
-  if (socket) socket.disconnect();
-  localStorage.removeItem(STORAGE_USER);
-  location.reload();
-}
-
-// ============ چت ============
-function createChatObject(name) {
-  const chat = {
-    id: 'chat_' + Date.now() + '_' + name,
-    name: name,
-    type: 'direct',
-    lastMessage: '',
-    lastTime: 0,
-    unread: 0,
-    messages: []
-  };
-  chats.push(chat);
-  return chat;
-}
-
-function saveChats() {
-  if (!currentUser) return;
-  localStorage.setItem('ava_chats_' + currentUser, JSON.stringify(chats));
-}
-
-function renderChats() {
-  const list = document.getElementById('chats-list');
-  const search = document.getElementById('search-input').value.trim().toLowerCase();
-  
-  let filtered = chats;
-  if (search) filtered = chats.filter(c => c.name.toLowerCase().includes(search));
-  
-  if (filtered.length === 0) {
-    list.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--text-muted);font-size:13px;">هنوز چتی نداری<br>روی «گفتگوی جدید» بزن</div>';
-    return;
+  if (confirm('خارج می‌شوید؟')) {
+    localStorage.removeItem('ava-logged-in-phone');
+    localStorage.removeItem('ava-is-admin');
+    localStorage.removeItem('ava-profile');
+    location.reload();
   }
-  
-  filtered.sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
-  
-  list.innerHTML = filtered.map(chat => {
-    const isActive = chat.id === currentChatId;
-    const initial = chat.name.charAt(0).toUpperCase();
-    const lastMsg = chat.lastMessage || 'هنوز پیامی نیست';
-    const time = chat.lastTime ? formatTime(chat.lastTime) : '';
-    const unread = chat.unread || 0;
-    
-    return `
-      <div class="chat-item ${isActive ? 'active' : ''}" onclick="openChat('${chat.id}')">
-        <div class="avatar">${initial}</div>
-        <div class="chat-info">
-          <div class="chat-name">${escapeHtml(chat.name)}</div>
-          <div class="chat-last">${escapeHtml(truncate(lastMsg, 30))}</div>
-        </div>
-        <div class="chat-meta">
-          ${time ? `<div class="chat-time">${time}</div>` : ''}
-          ${unread > 0 ? `<div class="unread-badge">${unread}</div>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
 }
 
-function openChat(chatId) {
-  currentChatId = chatId;
-  const chat = chats.find(c => c.id === chatId);
-  if (!chat) return;
+// چت‌ها
+function buildAvaChat() {
+  const chatsList = document.getElementById('chats-list');
+  chatsList.innerHTML = '';
   
-  chat.unread = 0;
-  saveChats();
-  renderChats();
+  const avaChat = document.createElement('div');
+  avaChat.className = 'chat-item';
+  let welcomeText = isAdmin 
+    ? `سلام رییس! 👑✨\n\nبه پادشاهی خودت خوش اومدی! اینجا آوا هست.`
+    : 'به پیام‌رسان آوا خوش آمدی! 🎉\n\n🔹 بخش پیام‌رسانی';
   
-  document.getElementById('chat-title').textContent = chat.name;
-  document.getElementById('chat-subtitle').textContent = 'گفتگوی خصوصی';
-  document.getElementById('input-area').style.display = 'flex';
-  document.getElementById('empty-chat')?.remove();
-  
-  document.getElementById('chat-actions').innerHTML = `
-    <button class="icon-btn" onclick="startCall('${chat.name}')" title="تماس صوتی">📞</button>
-    <button class="icon-btn" onclick="deleteChat('${chat.id}')" title="حذف چت">🗑️</button>
-  `;
-  
-  renderMessages();
-  document.getElementById('message-input').focus();
-  document.getElementById('app').classList.add('mobile-chat');
-}
-
-function closeChat() {
-  currentChatId = null;
-  document.getElementById('app').classList.remove('mobile-chat');
-  document.getElementById('chat-title').textContent = 'به AVA خوش آمدی';
-  document.getElementById('chat-subtitle').textContent = 'یک گفتگو انتخاب کن';
-  document.getElementById('chat-actions').innerHTML = '';
-  document.getElementById('input-area').style.display = 'none';
-  document.getElementById('messages-area').innerHTML = `
-    <div class="empty-chat" id="empty-chat">
-      <div class="big-icon">💬</div>
-      <h3>به AVA خوش آمدی</h3>
-      <p>یک گفتگوی جدید بساز و شروع به پیام دادن کن</p>
-      <p style="font-size:11px;margin-top:20px;opacity:0.5;">نسخه بتا v1.0 — ساخته شده توسط سینا موسی‌خانی</p>
+  avaChat.innerHTML = `
+    <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark);">آ</div>
+    <div class="chat-info">
+      <div class="chat-name" style="color:var(--turquoise);">آوا (پشتیبانی) ✅</div>
+      <div class="chat-last">${welcomeText.substring(0, 35)}...</div>
     </div>
   `;
-  renderChats();
+  
+  avaChat.onclick = () => {
+    currentChatId = 'ava-chat';
+    openChatWindow('آوا (پشتیبانی)', welcomeText);
+    document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
+    avaChat.style.background = 'rgba(0,229,255,0.1)';
+  };
+  chatsList.appendChild(avaChat);
 }
 
-function renderMessages() {
-  const chat = chats.find(c => c.id === currentChatId);
-  if (!chat) return;
+function buildAdminRequestsChat() {
+  const chatsList = document.getElementById('chats-list');
+  const adminChat = document.createElement('div');
+  adminChat.className = 'chat-item';
+  adminChat.innerHTML = `
+    <div class="avatar" style="background:#FFB74D; color:#0A0E1A;">🔔</div>
+    <div class="chat-info">
+      <div class="chat-name" style="color:#FFB74D;">درخواست‌های ورود</div>
+      <div class="chat-last">اینجا کدهای ورود کاربران جدید نمایش داده می‌شود</div>
+    </div>
+  `;
   
-  const area = document.getElementById('messages-area');
-  if (chat.messages.length === 0) {
-    area.innerHTML = `<div class="empty-chat"><div class="big-icon">💬</div><h3>${escapeHtml(chat.name)}</h3><p>اولین پیام را بفرست</p></div>`;
-    return;
-  }
+  adminChat.onclick = () => {
+    currentChatId = 'admin-requests';
+    openChatWindow('درخواست‌های ورود', 'در این بخش، شماره و کد ورود کاربران جدید نمایش داده می‌شود.');
+    document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
+    adminChat.style.background = 'rgba(255,183,77,0.1)';
+  };
+  chatsList.insertBefore(adminChat, chatsList.firstChild);
+}
+
+function openChatWindow(chatName, welcomeMessage) {
+  const chatArea = document.getElementById('chat-area');
+  document.body.classList.add('mobile-chat-open');
   
-  area.innerHTML = chat.messages.map(msg => {
-    const isMine = msg.sender === currentUser;
-    const time = formatTime(msg.time);
-    let content = msg.type === 'image' ? `<img src="${msg.content}" alt="عکس">` : escapeHtml(msg.content);
-    return `
-      <div class="message ${isMine ? 'mine' : 'theirs'}">
-        ${!isMine ? `<div class="sender-name">${escapeHtml(msg.sender)}</div>` : ''}
-        ${content}
-        <div class="msg-time">${time}</div>
+  const guideLink = chatName.includes('آوا') 
+    ? `<br><br><a href="#" style="color:var(--turquoise); text-decoration:underline;" onclick="alert('به زودی: صفحه راهنمای کامل')">راهنمای کامل</a>` 
+    : '';
+  
+  chatArea.innerHTML = `
+    <div class="chat-header">
+      <div style="display:flex; align-items:center;">
+        <button class="back-btn" onclick="closeChatMobile()">➔</button>
+        <div style="font-weight:bold; color:var(--turquoise);">${chatName}</div>
       </div>
-    `;
-  }).join('');
-  area.scrollTop = area.scrollHeight;
+      <div style="font-size:12px; color:var(--text-muted);">آنلاین</div>
+    </div>
+    <div class="messages-area" id="messages-area">
+      <div class="message theirs">
+        ${welcomeMessage.replace(/\n/g, '<br>')}
+        ${guideLink}
+      </div>
+    </div>
+    <div class="input-area">
+      <input type="text" class="message-input" id="message-input" placeholder="پیام..." onkeypress="if(event.key === 'Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  `;
+  chatArea.style.display = 'flex';
+  chatArea.style.flexDirection = 'column';
+  document.getElementById('message-input').focus();
 }
 
-// ============ ارسال پیام ============
+function closeChatMobile() {
+  document.body.classList.remove('mobile-chat-open');
+}
+
 function sendMessage() {
   const input = document.getElementById('message-input');
   const text = input.value.trim();
-  if (!text || !currentChatId) return;
-  
-  const chat = chats.find(c => c.id === currentChatId);
-  if (!chat) return;
-  
-  socket.emit('chat-message', { text });
-  
-  // پیام خودت رو هم نشون بده (سرور برمی‌گردونه، ولی برای سرعت)
-  chat.messages.push({ sender: currentUser, content: text, type: 'text', time: Date.now() });
-  chat.lastMessage = text;
-  chat.lastTime = Date.now();
-  saveChats();
+  if (!text) return;
+  socket.emit('send-message', {
+    senderPhone: currentPhone,
+    chatId: currentChatId,
+    message: text,
+    chatType: 'private',
+    chatName: 'آوا (پشتیبانی)'
+  });
   input.value = '';
-  input.style.height = 'auto';
-  renderMessages();
-  renderChats();
 }
 
-function handleKeyPress(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-}
-function autoResize(textarea) {
-  textarea.style.height = 'auto';
-  textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
-}
-
-// ============ ارسال عکس ============
-async function handleImageUpload(event) {
-  const file = event.target.files[0];
-  if (!file || !currentChatId) return;
-  if (file.size > 5 * 1024 * 1024) { showToast('حجم عکس نباید بیشتر از ۵ مگابایت باشد', 'error'); return; }
-  
-  const formData = new FormData();
-  formData.append('image', file);
-  
-  try {
-    const res = await fetch('/api/upload', { method: 'POST', body: formData });
-    const data = await res.json();
-    if (data.success) {
-      socket.emit('chat-image', { fileUrl: data.fileUrl });
-      
-      const chat = chats.find(c => c.id === currentChatId);
-      chat.messages.push({ sender: currentUser, content: data.fileUrl, type: 'image', time: Date.now() });
-      chat.lastMessage = '📷 عکس';
-      chat.lastTime = Date.now();
-      saveChats();
-      renderMessages();
-      renderChats();
-      showToast('✓ عکس ارسال شد');
-    }
-  } catch (e) { showToast('خطا در آپلود عکس', 'error'); }
-  event.target.value = '';
+function appendMessage(msg) {
+  const messagesArea = document.getElementById('messages-area');
+  if (!messagesArea) return;
+  const isMine = msg.senderPhone === currentPhone;
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `message ${isMine ? 'mine' : 'theirs'}`;
+  msgDiv.innerHTML = `
+    <div style="font-size:11px; opacity:0.7; margin-bottom:4px;">${msg.senderName || msg.senderPhone}</div>
+    <div>${msg.text}</div>
+  `;
+  messagesArea.appendChild(msgDiv);
+  messagesArea.scrollTop = messagesArea.scrollHeight;
 }
 
-// ============ گفتگوی جدید ============
-function openNewChatModal() {
-  document.getElementById('new-chat-modal').classList.add('show');
-  document.getElementById('new-chat-name').focus();
-}
-function closeNewChatModal() {
-  document.getElementById('new-chat-modal').classList.remove('show');
-  document.getElementById('new-chat-name').value = '';
-}
+function openSettings() { document.getElementById('settings-modal').classList.add('show'); }
+function toggleTheme() { const isLight = document.body.classList.toggle('light-mode'); localStorage.setItem('ava-theme', isLight ? 'light' : 'dark'); }
+function openCreateChatModal() { document.getElementById('create-chat-modal').classList.add('show'); }
+
 function createNewChat() {
   const name = document.getElementById('new-chat-name').value.trim();
-  if (!name) { showToast('نام را وارد کن', 'error'); return; }
-  if (name === currentUser) { showToast('نمی‌توانی با خودت چت کنی', 'error'); return; }
-  
-  let chat = chats.find(c => c.name === name);
-  if (!chat) chat = createChatObject(name);
-  
-  saveChats();
-  renderChats();
-  closeNewChatModal();
-  openChat(chat.id);
-}
-function deleteChat(chatId) {
-  if (!confirm('این گفتگو حذف شود؟')) return;
-  chats = chats.filter(c => c.id !== chatId);
-  saveChats();
-  closeChat();
-  showToast('گفتگو حذف شد');
+  const type = document.querySelector('input[name="chat-type"]:checked').value;
+  if (!name) { alert('نام را وارد کنید'); return; }
+  const chatId = 'chat_' + Date.now();
+  const chatsList = document.getElementById('chats-list');
+  const chatItem = document.createElement('div');
+  chatItem.className = 'chat-item';
+  chatItem.innerHTML = `
+    <div class="avatar" style="background:${type === 'group' ? '#00B8D4' : '#0097A7'}; color:#fff;">${name.charAt(0)}</div>
+    <div class="chat-info">
+      <div class="chat-name" style="color:var(--turquoise);">${name} ${type === 'channel' ? '📢' : ''}</div>
+      <div class="chat-last">هنوز پیامی نیست</div>
+    </div>
+  `;
+  chatItem.onclick = () => { currentChatId = chatId; openChatWindow(name, `به ${type === 'group' ? 'گروه' : 'کانال'} ${name} خوش آمدید!`); };
+  chatsList.prepend(chatItem);
+  document.getElementById('create-chat-modal').classList.remove('show');
+  document.getElementById('new-chat-name').value = '';
 }
 
-// ============ تماس صوتی (WebRTC) ============
-const ICE_SERVERS = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" },
-    { urls: "stun:stun3.l.google.com:19302" },
-    { urls: "stun:stun4.l.google.com:19302" },
-    {
-      urls: "turn:openrelay.metered.ca:80",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    {
-      urls: "turn:openrelay.metered.ca:443",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    },
-    {
-      urls: "turn:openrelay.metered.ca:443?transport=tcp",
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    }
-  ]
-};
+// مخاطبین
+function showContacts() {
+  const chatsList = document.getElementById('chats-list');
+  chatsList.innerHTML = '';
+  
+  const backBtn = document.createElement('button');
+  backBtn.className = 'new-chat-btn';
+  backBtn.style.background = 'var(--bg-input)';
+  backBtn.style.color = 'var(--text)';
+  backBtn.innerHTML = '⬅️ بازگشت';
+  backBtn.onclick = () => { buildAvaChat(); if (isAdmin) buildAdminRequestsChat(); };
+  chatsList.appendChild(backBtn);
+  
+  const addBtn = document.createElement('button');
+  addBtn.className = 'new-chat-btn';
+  addBtn.innerHTML = '➕ افزودن مخاطب';
+  addBtn.onclick = () => document.getElementById('add-contact-modal').classList.add('show');
+  chatsList.appendChild(addBtn);
 
-async function startCall(targetName) {
-  if (!onlineUsers.includes(targetName)) {
-    showToast(`${targetName} آنلاین نیست`, 'error');
+  if (contacts.length === 0) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.style.cssText = 'padding: 30px 15px; text-align: center; color: var(--text-muted); font-size: 13px;';
+    emptyMsg.textContent = 'هنوز مخاطبی اضافه نکردی.';
+    chatsList.appendChild(emptyMsg);
     return;
   }
-  
-  currentCallTarget = targetName;
-  showCallOverlay(targetName, 'در حال زنگ زدن...');
-  
-  try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    peerConnection = new RTCPeerConnection(ICE_SERVERS);
-    
-    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-    
-    peerConnection.onicecandidate = (event) => {
-      if (event.candidate) {
-        socket.emit('ice-candidate', { target: targetName, candidate: event.candidate });
-      }
+
+  contacts.forEach(contact => {
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    div.innerHTML = `
+      <div class="avatar" style="background:#FFB74D; color:#0A0E1A;">${contact.id.charAt(1).toUpperCase()}</div>
+      <div class="chat-info">
+        <div class="chat-name">${contact.id}</div>
+        <div class="chat-last">${contact.id}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      currentChatId = 'private_' + contact.id;
+      openChatWindow(contact.id, `شما در حال چت با ${contact.id} هستید.`);
     };
-    
-    peerConnection.ontrack = (event) => {
-      if (!remoteAudio) {
-        remoteAudio = new Audio();
-        remoteAudio.autoplay = true;
-      }
-      remoteAudio.srcObject = event.streams[0];
-    };
-    
-    const offer = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offer);
-    
-    socket.emit('call-user', { target: targetName, offer: offer });
-    
-  } catch (e) {
-    showToast('دسترسی به میکروفون ممکن نشد', 'error');
-    endCall();
-  }
-}
-
-function showCallOverlay(name, status) {
-  document.getElementById('call-overlay').classList.add('show');
-  document.getElementById('call-name').textContent = name;
-  document.getElementById('call-status').textContent = status;
-  document.getElementById('call-avatar').textContent = name.charAt(0).toUpperCase();
-  document.getElementById('call-actions').innerHTML = `
-    <button class="call-btn end" onclick="endCall()">✕</button>
-  `;
-}
-
-function showIncomingCall(fromName) {
-  document.getElementById('call-overlay').classList.add('show');
-  document.getElementById('call-name').textContent = fromName;
-  document.getElementById('call-status').textContent = 'تماس ورودی...';
-  document.getElementById('call-avatar').textContent = fromName.charAt(0).toUpperCase();
-  document.getElementById('call-actions').innerHTML = `
-    <button class="call-btn accept" onclick="acceptCall()">✓</button>
-    <button class="call-btn reject" onclick="rejectCall()">✕</button>
-  `;
-}
-
-async function acceptCall() {
-  document.getElementById('call-status').textContent = 'در حال اتصال...';
-  document.getElementById('call-actions').innerHTML = `<button class="call-btn end" onclick="endCall()">✕</button>`;
-  
-  try {
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    peerConnection = new RTCPeerConnection(ICE_SERVERS);
-    
-    localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-    
-    peerConnection.onicecandidate = (event) => {
-      if (event.candidate) {
-        socket.emit('ice-candidate', { target: currentCallTarget, candidate: event.candidate });
-      }
-    };
-    
-    peerConnection.ontrack = (event) => {
-      if (!remoteAudio) { remoteAudio = new Audio(); remoteAudio.autoplay = true; }
-      remoteAudio.srcObject = event.streams[0];
-    };
-    
-    await peerConnection.setRemoteDescription(new RTCSessionDescription(pendingOffer));
-    
-    const answer = await peerConnection.createAnswer();
-    await peerConnection.setLocalDescription(answer);
-    
-    socket.emit('answer-call', { target: currentCallTarget, answer: answer });
-    document.getElementById('call-status').textContent = 'در حال مکالمه...';
-    
-  } catch (e) {
-    showToast('خطا در برقراری تماس', 'error');
-    endCall();
-  }
-}
-
-function rejectCall() {
-  if (currentCallTarget) socket.emit('end-call', { target: currentCallTarget });
-  endCall();
-}
-
-function endCall() {
-  if (currentCallTarget) {
-    socket.emit('end-call', { target: currentCallTarget });
-  }
-  if (peerConnection) { peerConnection.close(); peerConnection = null; }
-  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  if (remoteAudio) { remoteAudio.srcObject = null; remoteAudio = null; }
-  document.getElementById('call-overlay').classList.remove('show');
-  currentCallTarget = null;
-  pendingOffer = null;
-}
-
-// ============ کمکی ============
-function formatTime(ts) {
-  const d = new Date(ts);
-  const now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-  return d.toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' });
-}
-function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function truncate(s, n) { return s.length > n ? s.substring(0, n) + '...' : s; }
-function showToast(msg, type = '') {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = 'toast show' + (type ? ' ' + type : '');
-  setTimeout(() => el.classList.remove('show'), 2500);
-}
-
-// ============ شروع ============
-window.addEventListener('DOMContentLoaded', () => {
-  const savedUser = localStorage.getItem(STORAGE_USER);
-  if (savedUser) {
-    document.getElementById('login-username').value = savedUser;
-    // ورود خودکار
-    login();
-  }
-  document.getElementById('new-chat-modal').addEventListener('click', e => {
-    if (e.target.id === 'new-chat-modal') closeNewChatModal();
+    chatsList.appendChild(div);
   });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeNewChatModal();
+}
+
+function saveContact() {
+  const id = document.getElementById('new-contact-id').value.trim();
+  if (!id || !id.startsWith('@')) { alert('آیدی باید با @ شروع شود'); return; }
+  
+  if (socket) {
+    socket.emit('check-user-id', id, (response) => {
+      if (response.exists) {
+        contacts.push({ id: id, name: response.user.name || id });
+        localStorage.setItem('ava-contacts', JSON.stringify(contacts));
+        document.getElementById('add-contact-modal').classList.remove('show');
+        document.getElementById('new-contact-id').value = '';
+        showContacts();
+      } else {
+        alert(`کاربری با آیدی ${id} پیدا نشد!`);
+      }
+    });
+  }
+}
+
+function toggleTooltip(id) {
+  const el = document.getElementById(id);
+  document.querySelectorAll('.help-tooltip.show').forEach(t => {
+    if (t.id !== id) t.classList.remove('show');
   });
-});
+  el.classList.toggle('show');
+}
 </script>
-
 </body>
 </html>
