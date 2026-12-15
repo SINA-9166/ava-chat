@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>AVA — پیام‌رسان (نسخه بتا)</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="/socket.io/socket.io.js"></script>
@@ -229,8 +229,8 @@
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .message.mine { align-self: flex-start; background: var(--my-bubble); color: #fff; border-bottom-right-radius: 4px;}
   .message.theirs { align-self: flex-end; background: var(--their-bubble); color: var(--text); border-bottom-left-radius: 4px;}
-  .message img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
-  .message video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+  .message img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; cursor: pointer; }
+  .message video { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; cursor: pointer; }
   
   .input-area { padding: 12px 15px; background: var(--bg-panel); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .message-input { flex: 1; background: var(--bg-input); border: none; border-radius: 12px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 14.5px; outline: none; resize: none; min-height: 44px; max-height: 120px; transition: border .2s; }
@@ -254,6 +254,26 @@
   input:checked + .slider { background: var(--turquoise); }
   input:checked + .slider:before { transform: translateX(24px); }
 
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+    z-index: 10000; display: none;
+    align-items: center; justify-content: center;
+    padding: 20px; cursor: pointer;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img, .lightbox video {
+    max-width: 95vw; max-height: 95vh;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); color: #fff;
+    border: none; font-size: 24px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
   @media (max-width: 768px) {
     .app { grid-template-columns: 1fr; display: block; }
     .sidebar { display: flex; height: 100vh; height: 100dvh; }
@@ -263,6 +283,9 @@
     body:not(.mobile-chat-open) .sidebar { display: flex !important; }
     body:not(.mobile-chat-open) .chat-area { display: none !important; }
     .back-btn { display: flex !important; }
+    .chat-area { max-height: 100vh; max-height: 100dvh; }
+    .messages-area { min-height: 0; }
+    .input-area { flex-shrink: 0; }
   }
   
   .back-btn { display: none; background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 6px; margin-left: 10px; }
@@ -275,6 +298,11 @@
   <div class="code-value" id="popup-code">------</div>
   <div class="code-hint">این کد را در صفحه ورود وارد کنید</div>
   <button class="code-close" onclick="document.getElementById('code-popup').classList.remove('show')">فهمیدم</button>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <div id="lightbox-content"></div>
 </div>
 
 <div class="login-screen" id="login-screen">
@@ -304,7 +332,7 @@
 
     <div class="login-footer">
       ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
-      <span class="version">نسخه بتا v1.7</span>
+      <span class="version">نسخه بتا v2.2</span>
     </div>
   </div>
 </div>
@@ -353,7 +381,7 @@
     <div class="chats-list" id="chats-list"></div>
     <div class="sidebar-footer">
       ساخته شده توسط <span class="author">سینا موسی‌خانی</span><br>
-      نسخه بتا v1.7
+      نسخه بتا v2.2
     </div>
   </div>
   <div class="chat-area" id="chat-area">
@@ -372,7 +400,7 @@
       <span>فضای شخصی</span>
       <button onclick="alert('به زودی')" style="background:none; border:none; color:var(--turquoise); cursor:pointer; font-family:inherit;">ورود</button>
     </div>
-    <div class="setting-row"><span>درباره ما</span><span style="color:var(--text-muted); font-size:12px;">AVA Beta v1.7</span></div>
+    <div class="setting-row"><span>درباره ما</span><span style="color:var(--text-muted); font-size:12px;">AVA Beta v2.2</span></div>
   </div>
 </div>
 
@@ -404,10 +432,9 @@ let adminRequests = [];
 let sentCodes = {};
 let activeChats = [];
 let chatMessages = {};
-let unreadCounts = {}; // شمارنده پیام‌های خوانده‌نشده برای هر چت
+let unreadCounts = {};
 const ADMIN_PHONE = '09037577951';
 
-// ============ بارگذاری اولیه ============
 window.addEventListener('DOMContentLoaded', () => {
   if (localStorage.getItem('ava-theme') === 'light') {
     document.body.classList.add('light-mode');
@@ -417,7 +444,11 @@ window.addEventListener('DOMContentLoaded', () => {
   if (savedContacts) contacts = JSON.parse(savedContacts);
 
   const savedChats = localStorage.getItem('ava-active-chats');
-  if (savedChats) activeChats = JSON.parse(savedChats);
+  if (savedChats) {
+    activeChats = JSON.parse(savedChats);
+    activeChats.forEach(c => { delete c.isAdmin; });
+    localStorage.setItem('ava-active-chats', JSON.stringify(activeChats));
+  }
 
   const savedMessages = localStorage.getItem('ava-chat-messages');
   if (savedMessages) chatMessages = JSON.parse(savedMessages);
@@ -599,7 +630,7 @@ function enterApp() {
   
   const displayName = myProfile ? myProfile.username : currentPhone;
   if (isAdmin) {
-    document.getElementById('my-name').innerHTML = `<span style="color:var(--gold)">${displayName}</span> <span style="font-size:12px;color:var(--gold)">(سازنده)</span>`;
+    document.getElementById('my-name').innerHTML = `<span style="color:var(--gold);">${displayName} (سازنده)</span>`;
   } else {
     document.getElementById('my-name').textContent = displayName;
   }
@@ -621,23 +652,19 @@ function enterApp() {
   socket.emit('user-online', currentPhone);
 
   socket.on('new-message', (data) => {
-    // ذخیره پیام در حافظه
     if (!chatMessages[data.chatId]) chatMessages[data.chatId] = [];
     chatMessages[data.chatId].push(data.message);
     localStorage.setItem('ava-chat-messages', JSON.stringify(chatMessages));
     
-    // اگه توی این چت هستیم، نمایش بده
     if (data.chatId === currentChatId) {
       appendMessage(data.message);
     } else {
-      // اگه توی این چت نیستیم، شمارنده خوانده‌نشده رو اضافه کن
       if (data.message.senderPhone !== currentPhone && data.chatId !== 'admin-requests') {
         unreadCounts[data.chatId] = (unreadCounts[data.chatId] || 0) + 1;
         localStorage.setItem('ava-unread-counts', JSON.stringify(unreadCounts));
       }
     }
     
-    // اگه پیام از یه چت خصوصی جدید بود
     if (data.chatId.startsWith('private_')) {
       const contactId = data.chatId.replace('private_', '');
       
@@ -654,6 +681,7 @@ function enterApp() {
       } else {
         chat.lastMessage = data.message.text;
         chat.lastTime = data.message.time;
+        if (data.message.senderName) chat.username = data.message.senderName;
       }
       localStorage.setItem('ava-active-chats', JSON.stringify(activeChats));
       
@@ -668,11 +696,9 @@ function enterApp() {
         read: false
       };
       
-      const exists = adminRequests.some(r => r.phone === newRequest.phone);
-      if (!exists) {
-        adminRequests.push(newRequest);
-        localStorage.setItem('ava-admin-requests', JSON.stringify(adminRequests));
-      }
+      adminRequests = adminRequests.filter(r => r.phone !== newRequest.phone);
+      adminRequests.push(newRequest);
+      localStorage.setItem('ava-admin-requests', JSON.stringify(adminRequests));
       
       if (currentChatId === 'admin-requests') {
         renderAdminRequestMessages();
@@ -700,9 +726,7 @@ function buildAvaChat() {
   
   const avaChat = document.createElement('div');
   avaChat.className = 'chat-item';
-  let welcomeText = isAdmin 
-    ? `سلام رییس! 👑✨\n\nبه پادشاهی خودت خوش اومدی! اینجا آوا هست، پیام‌رسان اختصاصی و منحصربه‌فرد تو.\n\n🚀 قابلیت‌های AVA:\n💬 پیام متنی، عکس و ویدیو\n👥 گروه و کانال (به زودی)\n📞 تماس صوتی و تصویری (به زودی)\n🔒 حریم خصوصی و امنیت بالا`
-    : `به پیام‌رسان آوا خوش آمدی! 🎉\n\nاینجا AVA هست، پیام‌رسان ساده و سریع.\n\n🚀 قابلیت‌ها:\n💬 ارسال پیام، عکس و ویدیو\n👥 گروه و کانال (به زودی)\n📞 تماس صوتی (به زودی)\n🔒 امنیت بالا\n\nبرای شروع، از بخش مخاطبین، آیدی دوستانت رو اضافه کن و شروع به چت کن.\n\nساخته شده توسط سینا موسی‌خانی`;
+  let welcomeText = `به پیام‌رسان آوا خوش آمدی! 🎉\n\nاینجا AVA هست، پیام‌رسان ساده و سریع.\n\n🚀 قابلیت‌ها:\n💬 ارسال پیام، عکس و ویدیو\n👥 گروه و کانال (به زودی)\n📞 تماس صوتی (به زودی)\n🔒 امنیت بالا\n\nبرای شروع، از بخش مخاطبین، آیدی دوستانت رو اضافه کن و شروع به چت کن.\n\nساخته شده توسط سینا موسی‌خانی`;
   
   avaChat.innerHTML = `
     <div class="avatar" style="background:var(--turquoise); color:var(--bg-dark);">آ</div>
@@ -750,7 +774,6 @@ function buildAvaChat() {
       document.querySelectorAll('.chat-item').forEach(el => el.style.background = 'transparent');
       div.style.background = 'rgba(0,229,255,0.1)';
       
-      // بروزرسانی لیست چت‌ها (برای حذف badge)
       setTimeout(() => buildAvaChat(), 100);
     };
     chatsList.appendChild(div);
@@ -854,13 +877,11 @@ function openChatWindow(chatName, welcomeMessage) {
   
   const messagesArea = document.getElementById('messages-area');
   
-  // پیام خوش‌آمد
   const welcomeDiv = document.createElement('div');
   welcomeDiv.className = 'message theirs';
   welcomeDiv.innerHTML = `${welcomeMessage.replace(/\n/g, '<br>')}${chatName.includes('آوا') ? '<br><br><a href="#" style="color:var(--turquoise); text-decoration:underline;" onclick="alert(\'به زودی: صفحه راهنمای کامل\')">راهنمای کامل</a><br><span style="font-size:11px;color:var(--text-muted);">ساخته شده توسط سینا موسی‌خانی</span>' : ''}`;
   messagesArea.appendChild(welcomeDiv);
   
-  // پیام‌های ذخیره شده برای این چت
   if (chatMessages[currentChatId]) {
     chatMessages[currentChatId].forEach(msg => {
       appendMessage(msg, true);
@@ -901,27 +922,38 @@ function sendMessage() {
   input.value = '';
 }
 
-function sendMedia(event, type) {
+async function sendMedia(event, type) {
   const file = event.target.files[0];
   if (!file || !currentChatId) return;
   
-  if (file.size > 50 * 1024 * 1024) {
-    alert('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد');
-    return;
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      socket.emit('send-message', {
+        senderPhone: currentPhone,
+        chatId: currentChatId,
+        message: result.fileUrl,
+        type: type,
+        chatType: 'private',
+        chatName: currentChatId
+      });
+    } else {
+      alert('خطا در آپلود فایل');
+    }
+  } catch (err) {
+    console.error('خطا در آپلود:', err);
+    alert('خطا در آپلود فایل');
   }
   
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    socket.emit('send-message', {
-      senderPhone: currentPhone,
-      chatId: currentChatId,
-      message: e.target.result,
-      type: type,
-      chatType: 'private',
-      chatName: currentChatId
-    });
-  };
-  reader.readAsDataURL(file);
   event.target.value = '';
 }
 
@@ -934,18 +966,20 @@ function appendMessage(msg, fromHistory = false) {
   
   let content = '';
   if (msg.type === 'image') {
-    content = `<img src="${msg.text}" alt="عکس">`;
+    content = `<img src="${msg.text}" alt="عکس" onclick="openLightbox('image', '${msg.text}')">`;
   } else if (msg.type === 'video') {
-    content = `<video src="${msg.text}" controls></video>`;
+    content = `<video src="${msg.text}" controls onclick="openLightbox('video', '${msg.text}')"></video>`;
   } else {
     content = `<div>${msg.text}</div>`;
   }
   
-  // نمایش نام کاربری (نه شماره)
   let senderDisplay = msg.senderName || 'کاربر';
-  let senderHtml = senderDisplay;
+  let senderHtml;
+  
   if (msg.senderIsAdmin) {
-    senderHtml = `<span style="color:var(--gold);">${senderDisplay} (سازنده)</span>`;
+    senderHtml = `<span style="color:var(--gold);">${senderDisplay}</span>`;
+  } else {
+    senderHtml = senderDisplay;
   }
   
   msgDiv.innerHTML = `
@@ -954,6 +988,26 @@ function appendMessage(msg, fromHistory = false) {
   `;
   messagesArea.appendChild(msgDiv);
   if (!fromHistory) messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+
+function openLightbox(type, src) {
+  const lightbox = document.getElementById('lightbox');
+  const content = document.getElementById('lightbox-content');
+  
+  if (type === 'image') {
+    content.innerHTML = `<img src="${src}" alt="عکس">`;
+  } else if (type === 'video') {
+    content.innerHTML = `<video src="${src}" controls autoplay></video>`;
+  }
+  
+  lightbox.classList.add('show');
+}
+
+function closeLightbox() {
+  const lightbox = document.getElementById('lightbox');
+  const content = document.getElementById('lightbox-content');
+  lightbox.classList.remove('show');
+  content.innerHTML = '';
 }
 
 function openSettings() { document.getElementById('settings-modal').classList.add('show'); }
@@ -1076,9 +1130,23 @@ function saveContact() {
   const id = document.getElementById('new-contact-id').value.trim();
   if (!id || !id.startsWith('@')) { alert('آیدی باید با @ شروع شود'); return; }
   
+  // جلوگیری از اضافه کردن خود کاربر به مخاطبین
+  if (myProfile && myProfile.id && id === myProfile.id) {
+    alert('❌ نمی‌توانید خودتان را به مخاطبین اضافه کنید!');
+    document.getElementById('new-contact-id').value = '';
+    return;
+  }
+  
   if (socket) {
     socket.emit('check-user-id', id, (response) => {
       if (response.exists) {
+        // اگه کاربر خودش بود، اجازه نده
+        if (response.user.phone === currentPhone) {
+          alert('❌ نمی‌توانید خودتان را به مخاطبین اضافه کنید!');
+          document.getElementById('new-contact-id').value = '';
+          return;
+        }
+        
         const exists = contacts.some(c => c.id === id);
         if (exists) {
           alert('این مخاطب قبلاً اضافه شده است!');
