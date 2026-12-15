@@ -8,7 +8,8 @@ const fs = require('fs');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: '*', methods: ['GET', 'POST'] }
+  cors: { origin: '*', methods: ['GET', 'POST'] },
+  maxHttpBufferSize: 2e9
 });
 
 const uploadDir = path.join(__dirname, 'public', 'uploads');
@@ -21,11 +22,14 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext);
   }
 });
-const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
+
+const upload = multer({ storage, limits: { fileSize: 2 * 1024 * 1024 * 1024 } });
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.json({ limit: '2gb' }));
+app.use(express.urlencoded({ limit: '2gb', extended: true }));
 
-app.post('/api/upload', upload.single('image'), (req, res) => {
+app.post('/api/upload', upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'فایلی ارسال نشد' });
   const fileUrl = '/uploads/' + req.file.filename;
   res.json({ success: true, fileUrl });
@@ -133,7 +137,8 @@ io.on('connection', (socket) => {
           name: foundUser.name, 
           username: foundUser.username,
           avatar: foundUser.avatar,
-          phone: foundUser.phone 
+          phone: foundUser.phone,
+          isAdmin: foundUser.isAdmin
         } 
       });
     } else {
@@ -153,7 +158,6 @@ io.on('connection', (socket) => {
     const chatId = data.chatId;
     const message = data.message;
 
-    // پیدا کردن نام کاربری فرستنده
     let senderName = 'کاربر';
     let senderIsAdmin = false;
     if (users.has(senderPhone)) {
